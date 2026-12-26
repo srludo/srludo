@@ -70,7 +70,7 @@
       <span>Refer And Earn Ke Liye Aapko KYC Karna Jaruri Hai</span>
     </div>
     <div class="header">
-      <a href="index.html" class="back-btn">←</a>
+      <a href="app.html" class="back-btn">←</a>
       <h3 style="margin:0;">Refer & Earn</h3>
     </div>
 
@@ -112,7 +112,6 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getDatabase, ref, onValue, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
@@ -126,18 +125,24 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const auth = getAuth(app);
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        const emailPart = user.email.split('@')[0];
-        const finalPhone = (emailPart.length === 10) ? "+91" + emailPart : emailPart;
-        document.body.style.display = "block"; // Show page after auth
-        startReferralSystem(finalPhone);
-      } else {
-        window.location.href = 'index.html';
-      }
-    });
+    function formatIndianPhone(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length === 10) return '+91' + digits;
+      if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
+      return '+' + digits;
+    }
+
+    // --- DIRECT LOCALSTORAGE SESSION CHECK ---
+    const savedPhone = localStorage.getItem('sr_ludo_phone');
+    if (savedPhone) {
+      const finalPhone = formatIndianPhone(savedPhone);
+      localStorage.setItem('sr_ludo_phone', finalPhone);
+      document.body.style.display = "block"; // Show page after auth
+      startReferralSystem(finalPhone);
+    } else {
+      window.location.href = 'app.html';
+    }
 
     function startReferralSystem(phone) {
       const referralCode = phone.replace(/\D/g, '').slice(-6) || '000000';
