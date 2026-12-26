@@ -1,8 +1,12 @@
 {
-  "name": "srludo",
-  "version": "1.0.0",
+  "name": "srludo-phoneemail-functions",
   "private": true,
   "engines": {
     "node": "26.x"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.3.2"
   }
 }
