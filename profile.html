@@ -130,7 +130,7 @@
 <body>
   <div class="app">
     <header class="header">
-      <a class="icon-btn" href="index.html">←</a>
+      <a class="icon-btn" href="app.html">←</a>
       <div class="title">MY PROFILE</div>
       <a class="icon-btn" href="wallet.html">💼</a>
     </header>
@@ -192,7 +192,6 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getDatabase, onValue, ref, update, set, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-  import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
   const firebaseConfig = {
     apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
@@ -206,11 +205,17 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const auth = getAuth(app);
   const IMGBB_API_KEY = 'ca44783bda6779b5e3913432bd243b30';
 
-  let phone = "";
+  let phone = localStorage.getItem('sr_ludo_phone');
   let userRef = null;
+
+  function formatIndianPhone(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (digits.length === 10) return '+91' + digits;
+    if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
+    return '+' + digits;
+  }
 
   const kycBadge = document.getElementById('kycBadge');
   const fullNameInput = document.getElementById('fullNameInput');
@@ -225,16 +230,15 @@
   const referralCodeInput = document.getElementById('referralCodeInput');
   const copyReferralBtn = document.getElementById('copyReferralBtn');
 
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      const userPrefix = user.email.split('@')[0];
-      phone = userPrefix.length === 10 ? "+91" + userPrefix : userPrefix;
-      userRef = ref(db, `users/${phone}`);
-      loadProfileData(); 
-    } else {
-      window.location.href = 'index.html';
-    }
-  });
+  // --- DIRECT LOCALSTORAGE SESSION CHECK ---
+  if (phone) {
+    phone = formatIndianPhone(phone);
+    localStorage.setItem('sr_ludo_phone', phone);
+    userRef = ref(db, `users/${phone}`);
+    loadProfileData();
+  } else {
+    window.location.href = 'app.html';
+  }
 
   async function loadProfileData() {
     // Sabse pehle ek baar data check karte hain
