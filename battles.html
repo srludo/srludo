@@ -25,7 +25,6 @@
     }
     * { box-sizing: border-box; }
 
-    /* Lightweight interactions: keep the page responsive without heavy effects. */
     @keyframes pageFadeIn {
       from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
@@ -263,7 +262,6 @@
       }
     }
 
-    /* RTS Ludo design system: Blue + Light + Plus Jakarta Sans */
     :root {
       color-scheme: light;
       --bg: #f4f7fc;
@@ -432,8 +430,6 @@
       .room-code { font-size: 27px; }
     }
 
-  
-    /* Mobile-first usability refinements */
     *, *::before, *::after { box-sizing: border-box; }
     html { width: 100%; max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
     body { width: 100%; max-width: 100%; min-width: 0; margin: 0; overflow-x: clip; }
@@ -508,8 +504,6 @@
       }
     }
 
-  
-    /* Fix modal/popup overflow on narrow phones */
     .overlay {
       position: fixed;
       inset: 0;
@@ -611,8 +605,6 @@
       }
     }
 
-  
-    /* Final mobile layout + real action loading indicators */
     .row { min-width: 0; flex-wrap: wrap; }
     .row > * { min-width: 0; }
     .row.space-between {
@@ -714,7 +706,6 @@
     @media (prefers-reduced-motion: reduce) {
       .btn-spinner, .rts-loader-mark { animation-duration: 1.5s; }
     }
-
   </style>
 </head>
 <body>
@@ -726,7 +717,7 @@
 
   <div class="app">
     <header class="sticky-header">
-      <a class="back-btn" href="index.html">← Home</a>
+      <a class="back-btn" href="app.html">← Home</a>
       <div class="wallets">
         <div class="pill cash">Cash<strong id="cashAmount">₹0</strong></div>
         <div class="pill winning">Winning<strong id="winAmount">₹0</strong></div>
@@ -814,7 +805,6 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getDatabase, ref, onValue, push, get, set, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
@@ -830,24 +820,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const auth = getAuth(app);
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        const phoneFromEmail = user.email.split('@')[0];
-        const finalPhone = (phoneFromEmail.length === 10) ? "+91" + phoneFromEmail : phoneFromEmail;
-        localStorage.setItem('sr_ludo_phone', finalPhone);
-        
-        // Android App ko notify karein
-        if (window.Android && window.Android.syncUserPhone) {
-          window.Android.syncUserPhone(finalPhone);
-        }
-        
-        startApp(); 
-      } else {
-        window.location.href = 'index.html';
-      }
-    });
 
     const cashAmount = document.getElementById('cashAmount');
     const winAmount = document.getElementById('winAmount');
@@ -866,6 +838,13 @@
     let pendingWinBattleId = null;
     let battlesCache = {};
     let phone = localStorage.getItem('sr_ludo_phone');
+
+    function formatIndianPhone(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length === 10) return '+91' + digits;
+      if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
+      return '+' + digits;
+    }
 
     const fmt = (n = 0) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
     const maskPhone = (ph) => {
@@ -1248,8 +1227,6 @@
       }[char]));
     }
 
-    // Uses the room-link format supplied for this project.
-    // Confirm the destination domain is trusted before deploying to production.
     function buildLudoKingUrl(roomCode) {
       const code = String(roomCode || '').trim();
       if (!/^\d{8}$/.test(code)) throw new Error('Invalid 8-digit room code.');
@@ -1390,7 +1367,6 @@
       `).join('');
     }
 
-
     const rtsPageLoader = document.getElementById('rtsPageLoader');
     const hideRtsPageLoader = () => {
       if (rtsPageLoader) {
@@ -1416,7 +1392,6 @@
     });
 
     submitWinBtn.addEventListener('click', declareWinWithScreenshot);
-
 
     function setButtonLoading(button, label = 'Please wait') {
       if (!button || button.dataset.loading === 'true') return null;
@@ -1517,6 +1492,18 @@
       syncBattlesRealtime();
     }
 
+    // --- DIRECT LOCALSTORAGE SESSION CHECK ---
+    if (phone) {
+      phone = formatIndianPhone(phone);
+      localStorage.setItem('sr_ludo_phone', phone);
+      if (window.Android && window.Android.syncUserPhone) {
+        window.Android.syncUserPhone(phone);
+      }
+      startApp();
+    } else {
+      window.location.href = 'app.html';
+    }
+
     // --- CANCEL & WHATSAPP LOGIC ---
     document.body.addEventListener('click', (event) => {
       const btn = event.target.closest('button[data-action="i-cancel"]');
@@ -1587,16 +1574,13 @@
     }
   </script>
 
-  <!-- Clean, Single Android App Sync Bridge -->
   <script>
     function sendPhoneToAndroidApp() {
       var phone = localStorage.getItem('sr_ludo_phone');
       if (phone && window.Android && window.Android.syncUserPhone) {
         window.Android.syncUserPhone(phone);
-        console.log("App synced with phone:", phone);
       }
     }
-
     window.addEventListener('load', sendPhoneToAndroidApp);
     setTimeout(sendPhoneToAndroidApp, 1000);
     setTimeout(sendPhoneToAndroidApp, 2500);
