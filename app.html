@@ -102,9 +102,13 @@
 
         <p id="formTitle" style="color:var(--text-dark); margin-bottom: 10px; font-weight: 600;">Welcome Back!</p>
 
-        <input id="loginPhone" class="login-input" type="tel" maxlength="10" placeholder="Mobile Number">
-        <input id="loginPass" class="login-input" type="password" placeholder="Password (Min 6 chars)">
-        
+        <p style="font-size:13px;color:var(--text-dark);line-height:1.5;margin:0 0 14px;">
+          Secure login using your verified mobile number. No password required.
+        </p>
+        <div id="phoneEmailLogin" style="display:flex;justify-content:center;margin:14px 0;min-height:52px;">
+          <div class="pe_signin_button" data-client-id="16038920661479813200"></div>
+        </div>
+
         <div id="referralWrapper" class="hidden">
            <input id="referralCode" class="login-input" type="text" placeholder="Referral Code (Optional)">
         </div>
@@ -123,25 +127,14 @@
           </span>
         </div>
         
-        <button id="authBtn" style="width:100%; padding:14px; background:var(--accent); border:none; border-radius:12px; color:white; font-weight:700; cursor:pointer; margin-top: 5px;">Login Now</button>
+        <p id="phoneAuthStatus" role="status" style="font-size:12px;color:var(--text-dark);text-align:center;min-height:18px;"></p>
         <div style="margin-top:12px;">
-          <button id="highlightSignupBtn" 
-            style="width:100%;
-                   padding:12px;
-                   background:linear-gradient(135deg,#ff9800,#ff5722);
-                   border:none;
-                   border-radius:12px;
-                   color:white;
-                   font-weight:800;
-                   letter-spacing:0.5px;
-                   cursor:pointer;
-                   box-shadow:0 6px 18px rgba(255,87,34,0.4);
-                   animation:pulseGlow 1.5s infinite;">
+          <button id="highlightSignupBtn" style="width:100%;padding:12px;background:linear-gradient(135deg,#ff9800,#ff5722);border:none;border-radius:12px;color:white;font-weight:800;cursor:pointer;">
             🚀 NEW PLAYER? SIGN UP HERE
           </button>
-        </div>   
-        <div id="forgotWrapper" style="margin-top: 15px; text-align: center;">
-            <a href="#" id="forgotPassBtn" style="color: #64748b; text-decoration: none; font-size: 12px;">Forgot Password?</a>
+        </div>
+        <div id="forgotWrapper" style="margin-top:12px;text-align:center;">
+          <span style="color:#64748b;font-size:12px;">Password not required — verify your phone to continue.</span>
         </div>
 
         <p style="color:red; font-size:10px; font-weight:bold; margin-top:20px; line-height:1.4; opacity: 0.8;">
@@ -238,10 +231,12 @@
     <button id="closeModalBtn" style="width:100%; padding:10px; margin-top:10px; background:var(--accent); border:none; border-radius:8px; color:white;">Close</button>
   </section>
 
+  <script src="https://www.phone.email/sign_in_button_v1.js" async></script>
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getDatabase, ref, get, set, update, onValue, query, limitToLast } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getAuth, onAuthStateChanged, signOut, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
@@ -256,6 +251,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
+    const functions = getFunctions(app, 'asia-south1');
+    const verifyPhoneEmailLogin = httpsCallable(functions, 'verifyPhoneEmailLogin');
 
     const loginScreen = document.getElementById('loginScreen');
     const dashboard = document.getElementById('dashboard');
@@ -304,14 +301,12 @@
       });
     };
 
-    // --- LOGIN & REGISTER LOGIC ---
+    // --- PHONE.EMAIL VERIFIED LOGIN ---
     const tabLogin = document.getElementById('tabLogin');
     const tabSignup = document.getElementById('tabSignup');
     const referralWrapper = document.getElementById('referralWrapper');
-    const authBtn = document.getElementById('authBtn');
     const formTitle = document.getElementById('formTitle');
-    const forgotWrapper = document.getElementById('forgotWrapper');
-
+    const phoneAuthStatus = document.getElementById('phoneAuthStatus');
     let isLoginMode = true;
 
     function switchMode(toLogin) {
@@ -322,57 +317,41 @@
         tabSignup.style.background = 'transparent';
         tabSignup.style.color = 'var(--text-dark)';
         referralWrapper.classList.add('hidden');
-        forgotWrapper.classList.remove('hidden');
-        authBtn.textContent = "Login Now";
-        formTitle.textContent = "Welcome Back!";
+        formTitle.textContent = 'Welcome Back!';
       } else {
         tabSignup.style.background = 'var(--accent)';
         tabSignup.style.color = 'white';
         tabLogin.style.background = 'transparent';
         tabLogin.style.color = 'var(--text-dark)';
         referralWrapper.classList.remove('hidden');
-        forgotWrapper.classList.add('hidden');
-        authBtn.textContent = "Create Account";
-        formTitle.textContent = "Join the Battle Arena";
+        formTitle.textContent = 'Create Your SR Ludo Account';
       }
     }
-
     tabLogin.onclick = () => switchMode(true);
     tabSignup.onclick = () => switchMode(false);
     document.getElementById('highlightSignupBtn').onclick = () => {
       switchMode(false);
-      document.getElementById('loginPhone').focus();
+      document.getElementById('phoneEmailLogin').scrollIntoView({behavior:'smooth', block:'center'});
     };
 
-    authBtn.onclick = async () => {
-      if(!termsCheck.checked) {
-          alert("Bhai, pehle Rules maan lo (Tick karein)!");
-          return;
-      }
-      const p = document.getElementById('loginPhone').value.trim();
-      const pass = document.getElementById('loginPass').value.trim();
-      const refCode = document.getElementById('referralCode').value.trim();
-
-      if (p.length !== 10 || pass.length < 6) {
-        alert("Mobile 10 digit ka aur password kam se kam 6 digit ka hona chahiye.");
+    // Phone.email invokes this callback only after its phone-verification flow.
+    window.phoneEmailListener = async function(userObj) {
+      const userJsonUrl = userObj && userObj.user_json_url;
+      if (!userJsonUrl) {
+        phoneAuthStatus.textContent = 'Phone verification response was incomplete. Please try again.';
         return;
       }
-
-      const dummyEmail = `${p}@srludo.com`;
-      const finalPhone = "+91" + p;
-
+      phoneAuthStatus.textContent = 'Phone verified. Signing you in securely...';
       try {
-        if (isLoginMode) {
-          await signInWithEmailAndPassword(auth, dummyEmail, pass);
-        } else {
-          await createUserWithEmailAndPassword(auth, dummyEmail, pass);
-        }
-        authSuccess(finalPhone, refCode);
+        const result = await verifyPhoneEmailLogin({ user_json_url: userJsonUrl });
+        const data = result.data || {};
+        if (!data.customToken || !data.phone) throw new Error('Secure login response missing.');
+        await signInWithCustomToken(auth, data.customToken);
+        authSuccess(data.phone, document.getElementById('referralCode').value.trim());
       } catch (err) {
-        let msg = "Error: " + err.message;
-        if(err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found') msg = "Mobile number ya Password galat hai!";
-        if(err.code === 'auth/email-already-in-use') msg = "Is number par account pehle se bana hai! Login karein.";
-        alert(msg);
+        console.error('Phone.email login failed:', err);
+        phoneAuthStatus.textContent = 'Login failed. Please try again or contact support.';
+        alert('Phone verification could not be completed. Please try again.');
       }
     };
 
@@ -381,16 +360,6 @@
       if (refCode) localStorage.setItem('sr_ludo_pending_referral', refCode);
       location.reload();
     }
-
-    document.getElementById('forgotPassBtn').onclick = async (e) => {
-        e.preventDefault();
-        const p = document.getElementById('loginPhone').value.trim();
-        if(p.length !== 10) return alert("Enter your 10 digit number first.");
-        if(confirm(`Send reset link to ${p}@srludo.com?`)) {
-            try { await sendPasswordResetEmail(auth, `${p}@srludo.com`); alert("Reset link sent!"); }
-            catch(e) { alert(e.message); }
-        }
-    };
 
     // --- SESSION CHECK ---
     onAuthStateChanged(auth, (user) => {
