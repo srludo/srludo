@@ -264,7 +264,7 @@
     function formatIndianPhone(raw) {
       const digits = String(raw || '').replace(/\D/g, '');
       if (digits.length === 10) return '+91' + digits;
-      if (digits.length > 10 && raw.startsWith('+')) return '+' + digits;
+      if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
       return '+' + digits;
     }
 
@@ -352,7 +352,25 @@
       document.getElementById('phoneEmailLogin').scrollIntoView({behavior:'smooth', block:'center'});
     };
 
-    // --- PHONE.EMAIL VERIFIED LOGIN (Direct, No Cloud Function Required) ---
+    // --- PHONE.EMAIL VERIFIED LOGIN (With 10s Timeout & CORS Fallback) ---
+    async function fetchPhoneData(userJsonUrl) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        // Pehle direct try karein
+        const res = await fetch(userJsonUrl, { signal: controller.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (directErr) {
+        // Agar CORS ya browser block kare toh Vercel API endpoint (/api/verify-phone) se try karein
+        const apiRes = await fetch('/api/verify-phone?url=' + encodeURIComponent(userJsonUrl), { signal: controller.signal });
+        if (!apiRes.ok) throw directErr;
+        return await apiRes.json();
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
     window.phoneEmailListener = async function(userObj) {
       if (!termsCheck.checked) {
         alert('Please agree to Terms & Conditions first.');
@@ -362,7 +380,7 @@
       const userJsonUrl = userObj && userObj.user_json_url;
       if (!userJsonUrl) {
         phoneAuthStatus.style.color = 'red';
-        phoneAuthStatus.textContent = 'Verification incomplete. Please try again.';
+        phoneAuthStatus.textContent = 'Verification URL nahi mila. Dobara try karein.';
         return;
       }
 
@@ -370,11 +388,12 @@
       phoneAuthStatus.textContent = 'Verifying your mobile number...';
 
       try {
-        const res = await fetch(userJsonUrl);
-        const data = await res.json();
+        const data = await fetchPhoneData(userJsonUrl);
         const rawPhone = data.user_phone_number || '';
         const countryCode = data.user_country_code || '91';
-        const fullPhone = formatIndianPhone('+' + countryCode.replace('+', '') + rawPhone);
+        if (!rawPhone) throw new Error('Phone number missing in response');
+
+        const fullPhone = formatIndianPhone('+' + String(countryCode).replace('+', '') + rawPhone);
 
         const refCode = document.getElementById('referralCode').value.trim();
         if (refCode) localStorage.setItem('sr_ludo_pending_referral', refCode);
@@ -384,12 +403,11 @@
 
         setTimeout(() => {
           showDashboard(fullPhone);
-        }, 600);
+        }, 500);
       } catch (err) {
         console.error('Phone.email fetch failed:', err);
         phoneAuthStatus.style.color = 'red';
-        phoneAuthStatus.textContent = '❌ Login failed. Please try again.';
-        alert('Phone verification could not be completed. Please try again.');
+        phoneAuthStatus.textContent = '❌ Error: ' + (err.name === 'AbortError' ? 'Network timeout' : err.message);
       }
     };
 
