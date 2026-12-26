@@ -50,7 +50,7 @@
 <body>
   <div class="app">
     <header class="header">
-      <a class="icon-btn" href="index.html">←</a>
+      <a class="icon-btn" href="app.html">←</a>
       <div class="title">MY WALLET</div>
       <button class="icon-btn" id="menuBtn">☰</button>
     </header>
@@ -86,7 +86,7 @@
 
   <aside id="sidebar" class="sidebar">
     <h4>RTS Menu</h4>
-    <a href="index.html" class="menu-link">Home</a>
+    <a href="app.html" class="menu-link">Home</a>
     <a href="wallet.html" class="menu-link">Wallet</a>
     <a href="profile.html" class="menu-link">Profile</a>
     <a href="#" class="menu-link" id="logoutBtn">Logout</a>
@@ -123,7 +123,6 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getDatabase, ref, get, set, push, onValue, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-  import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
   const firebaseConfig = {
     apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
@@ -137,14 +136,20 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const auth = getAuth(app);
   const IMGBB_API_KEY = 'ca44783bda6779b5e3913432bd243b30';
 
   // Global variables
   let userData = {};
   let activeTab = 'deposit';
   let currentMethod = 'UPI';
-  let phone = ""; // Ye niche auto-fill hoga
+  let phone = localStorage.getItem('sr_ludo_phone');
+
+  function formatIndianPhone(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (digits.length === 10) return '+91' + digits;
+    if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
+    return '+' + digits;
+  }
 
   const cashBal = document.getElementById('cashBal');
   const winBal = document.getElementById('winBal');
@@ -158,19 +163,15 @@
   const showModal = (id) => { document.getElementById(id).classList.add('show'); document.getElementById('overlay').classList.add('show'); };
   const closeModal = (modal) => { modal.classList.remove('show'); document.getElementById('overlay').classList.remove('show'); };
 
-  // --- AUTH CHECK: Sab kuch iske andar hona chahiye ---
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      const userEmailPrefix = user.email.split('@')[0];
-      phone = userEmailPrefix.length === 10 ? "+91" + userEmailPrefix : userEmailPrefix;
-      localStorage.setItem('sr_ludo_phone', phone);
-      
-      console.log("Authenticated as:", phone);
-      startAppLogic(); // Pura logic yahan se shuru hoga
-    } else {
-      window.location.href = 'index.html';
-    }
-  });
+  // --- DIRECT LOCALSTORAGE SESSION CHECK ---
+  if (phone) {
+    phone = formatIndianPhone(phone);
+    localStorage.setItem('sr_ludo_phone', phone);
+    console.log("Authenticated as:", phone);
+    startAppLogic();
+  } else {
+    window.location.href = 'app.html';
+  }
 
   function startAppLogic() {
     // 1. User Balance Load Karein
@@ -224,46 +225,42 @@
     }
   };
 
-  // Buttons Click Handlers
-// Transfer the referral wallet balance to the cash wallet
-document.getElementById('withdrawReferralBtn').onclick = async () => {
-    // Check karein ki referral wallet mein paisa hai bhi ya nahi
+  // Transfer the referral wallet balance to the cash wallet
+  document.getElementById('withdrawReferralBtn').onclick = async () => {
     const amountToMove = Number(userData.referral_balance || 0);
 
     if (amountToMove <= 0) {
-        return alert('Referral wallet mein balance nahi hai!');
+      return alert('Referral wallet mein balance nahi hai!');
     }
 
     if (!confirm(`Kya aap ₹${amountToMove} apne cash wallet mein transfer karna chahte hain?`)) {
-        return;
+      return;
     }
 
     try {
-        const userRef = ref(db, `users/${phone}`);
-        
-        // Transaction chalao taki referral se minus ho aur balance mein plus ho
-        const tx = await runTransaction(userRef, (user) => {
-            if (user) {
-                const comm = Number(user.referral_balance || 0);
-                if (comm > 0) {
-                    // Referral se balance mein paisa shift karo
-                    user.balance = (user.balance || 0) + comm;
-                    user.referral_balance = 0; // Referral wallet khali kar do
-                }
-            }
-            return user;
-        });
-
-        if (tx.committed) {
-            alert('Success! Commission aapke Cash Wallet mein bhej diya gaya hai.');
-        } else {
-            alert('Transfer fail ho gaya. Kripya dobara koshish karein.');
+      const userRef = ref(db, `users/${phone}`);
+      const tx = await runTransaction(userRef, (user) => {
+        if (user) {
+          const comm = Number(user.referral_balance || 0);
+          if (comm > 0) {
+            user.balance = (user.balance || 0) + comm;
+            user.referral_balance = 0;
+          }
         }
+        return user;
+      });
+
+      if (tx.committed) {
+        alert('Success! Commission aapke Cash Wallet mein bhej diya gaya hai.');
+      } else {
+        alert('Transfer fail ho gaya. Kripya dobara koshish karein.');
+      }
     } catch (error) {
-        console.error("Transfer Error:", error);
-        alert('Error: ' + error.message);
+      console.error("Transfer Error:", error);
+      alert('Error: ' + error.message);
     }
-};
+  };
+
   document.getElementById('addCashBtn').onclick = () => showModal('depositModal');
   document.getElementById('withdrawBtn').onclick = () => { renderWithdrawMethodInfo(); showModal('withdrawModal'); };
   document.getElementById('submitWithdrawBtn').onclick = async () => {
@@ -287,82 +284,82 @@ document.getElementById('withdrawReferralBtn').onclick = async () => {
     } catch(e) { alert(e.message); }
   };
 
- document.getElementById('submitDepositBtn').onclick = async () => {
+  document.getElementById('submitDepositBtn').onclick = async () => {
     const amount = Number(document.getElementById('depositAmount').value);
     const utr = document.getElementById('utrInput').value.trim();
     const file = document.getElementById('depositSS').files[0];
     const submitBtn = document.getElementById('submitDepositBtn');
 
-    // 1. Basic Check: Kya user ne sab kuch bhara hai?
     if (!amount || !utr || !file) return alert('Bhai, Amount, UTR aur Screenshot teeno zaruri hain!');
 
-    // Button ko disable karo taaki user baar-baar click na kare
     submitBtn.disabled = true;
     submitBtn.textContent = 'Checking UTR...';
 
     try {
-        // --- 2. ASLI KAAM: UTR CHECK ---
-        // Hum Firebase mein ek list check kar rahe hain jiska naam 'used_utrs' hai
-        const utrRef = ref(db, `used_utrs/${utr}`);
-        const utrSnap = await get(utrRef);
+      const utrRef = ref(db, `used_utrs/${utr}`);
+      const utrSnap = await get(utrRef);
 
-        if (utrSnap.exists()) {
-            // AGAR PEHLE SE HAI TOH YEH ALERT DIKHEGA
-            alert('❌ Already Submitted! Yeh UTR pehle hi kisi ne submit kar diya hai.');
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit';
-            return; // Yahin rok do, aage mat badho
-        }
-
-        // --- 3. AGAR NAYA HAI TOH UPLOAD SHURU ---
-        submitBtn.textContent = 'Uploading...';
-        const fd = new FormData(); 
-        fd.append('image', file);
-        
-        const resp = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
-        const json = await resp.json();
-        
-        if(!json.success) throw new Error("Image upload fail ho gaya!");
-
-        // 4. Admin ke liye request bhej rahe hain
-        const reqRef = push(ref(db, 'deposit_requests'));
-        await set(reqRef, { 
-            id: reqRef.key, 
-            phone, 
-            amount, 
-            utr, 
-            screenshot: json.data.url, 
-            status: 'pending', 
-            time: Date.now() 
-        });
-
-        // 5. AB US UTR KO LOCK KAR DO (List mein daal do)
-        // Isse agli baar koi yahi UTR dalega toh woh 'exists' wala alert aayega
-        await set(utrRef, {
-            phone: phone,
-            time: Date.now()
-        });
-
-        alert('✅ Submitted! Admin thodi der mein approve kar dega.');
-        closeModal(document.getElementById('depositModal')); 
-        loadHistory();
-        
-        // Khali kar do boxes ko
-        document.getElementById('depositAmount').value = "";
-        document.getElementById('utrInput').value = "";
-        document.getElementById('depositSS').value = "";
-
-    } catch(e) { 
-        alert('Galti: ' + e.message); 
-    } finally {
+      if (utrSnap.exists()) {
+        alert('❌ Already Submitted! Yeh UTR pehle hi kisi ne submit kar diya hai.');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit';
+        return;
+      }
+
+      submitBtn.textContent = 'Uploading...';
+      const fd = new FormData(); 
+      fd.append('image', file);
+      
+      const resp = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
+      const json = await resp.json();
+      
+      if(!json.success) throw new Error("Image upload fail ho gaya!");
+
+      const reqRef = push(ref(db, 'deposit_requests'));
+      await set(reqRef, { 
+        id: reqRef.key, 
+        phone, 
+        amount, 
+        utr, 
+        screenshot: json.data.url, 
+        status: 'pending', 
+        time: Date.now() 
+      });
+
+      await set(utrRef, {
+        phone: phone,
+        time: Date.now()
+      });
+
+      alert('✅ Submitted! Admin thodi der mein approve kar dega.');
+      closeModal(document.getElementById('depositModal')); 
+      loadHistory();
+      
+      document.getElementById('depositAmount').value = "";
+      document.getElementById('utrInput').value = "";
+      document.getElementById('depositSS').value = "";
+
+    } catch(e) { 
+      alert('Galti: ' + e.message); 
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit';
     }
-};
+  };
 
   // UI Navigation
-  document.getElementById('methodUpiBtn').onclick = () => { currentMethod = 'UPI'; renderWithdrawMethodInfo(); };
-  document.getElementById('methodBankBtn').onclick = () => { currentMethod = 'Bank'; renderWithdrawMethodInfo(); };
+  document.getElementById('methodUpiBtn').onclick = () => {
+    currentMethod = 'UPI';
+    document.getElementById('methodUpiBtn').classList.add('active');
+    document.getElementById('methodBankBtn').classList.remove('active');
+    renderWithdrawMethodInfo();
+  };
+  document.getElementById('methodBankBtn').onclick = () => {
+    currentMethod = 'Bank';
+    document.getElementById('methodBankBtn').classList.add('active');
+    document.getElementById('methodUpiBtn').classList.remove('active');
+    renderWithdrawMethodInfo();
+  };
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => { 
     document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); 
     t.classList.add('active'); activeTab = t.dataset.tab; loadHistory(); 
@@ -370,11 +367,7 @@ document.getElementById('withdrawReferralBtn').onclick = async () => {
   document.querySelectorAll('[data-close-modal]').forEach(b => b.onclick = () => closeModal(document.getElementById(b.dataset.closeModal)));
   document.getElementById('menuBtn').onclick = () => { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show'); };
   document.getElementById('overlay').onclick = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); };
-  document.getElementById('logoutBtn').onclick = () => { auth.signOut().then(() => { localStorage.clear(); location.reload(); }); };
+  document.getElementById('logoutBtn').onclick = () => { localStorage.clear(); window.location.href = 'app.html'; };
 </script>
 </body>
 </html>
-
-
-
-
