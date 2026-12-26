@@ -52,7 +52,7 @@
     <header class="header">
       <a class="icon-btn" href="app.html">←</a>
       <div class="title">MY WALLET</div>
-      <button class="icon-btn" id="menuBtn">☰</button>
+      <button class="icon-btn" id="menuBtn" type="button">☰</button>
     </header>
 
     <main class="content">
@@ -62,8 +62,8 @@
       </section>
 
       <section class="actions">
-        <button id="addCashBtn" class="btn btn-add">ADD CASH</button>
-        <button id="withdrawBtn" class="btn btn-withdraw">WITHDRAW</button>
+        <button id="addCashBtn" class="btn btn-add" type="button">ADD CASH</button>
+        <button id="withdrawBtn" class="btn btn-withdraw" type="button">WITHDRAW</button>
       </section>
 
       <section class="panel" style="margin-top:12px;">
@@ -73,12 +73,12 @@
           <article class="wallet-card" style="min-height:88px;background:rgba(255,208,90,.15);"><p>Total Earned</p><h2 id="totalEarned" style="font-size:20px;">₹0</h2></article>
           <article class="wallet-card" style="min-height:88px;background:rgba(56,209,127,.15);"><p>Referral Wallet</p><h2 id="referralWallet" style="font-size:20px;">₹0</h2></article>
         </div>
-        <button id="withdrawReferralBtn" class="btn btn-add" style="margin-top:10px; width:100%;">Withdraw Commission to Cash</button>
+        <button id="withdrawReferralBtn" class="btn btn-add" type="button" style="margin-top:10px; width:100%;">Withdraw Commission to Cash</button>
       </section>
 
       <section class="tabs">
-        <button class="tab active" data-tab="deposit">Deposit History</button>
-        <button class="tab" data-tab="withdraw">Withdraw History</button>
+        <button class="tab active" type="button" data-tab="deposit">Deposit History</button>
+        <button class="tab" type="button" data-tab="withdraw">Withdraw History</button>
       </section>
       <section class="list" id="historyList"></section>
     </main>
@@ -101,274 +101,295 @@
     <input class="input" id="utrInput" placeholder="Enter UTR/Transaction ID" />
     <input class="input" type="file" id="depositSS" accept="image/*" />
     <div style="display:flex; gap:10px; margin-top:10px;">
-      <button id="submitDepositBtn" class="btn btn-add" style="flex:1;">Submit</button>
-      <button class="btn" style="background:#444;" data-close-modal="depositModal">Close</button>
+      <button id="submitDepositBtn" class="btn btn-add" type="button" style="flex:1;">Submit</button>
+      <button class="btn" type="button" style="background:#444;" data-close-modal="depositModal">Close</button>
     </div>
   </section>
 
   <section class="modal" id="withdrawModal">
     <h3>Withdraw Winnings</h3>
     <div style="display:flex; gap:8px;">
-      <button id="methodUpiBtn" class="btn method-btn active" style="flex:1; background:#222; border:1px solid #444;">UPI</button>
-      <button id="methodBankBtn" class="btn method-btn" style="flex:1; background:#222; border:1px solid #444;">Bank</button>
+      <button id="methodUpiBtn" class="btn method-btn active" type="button" style="flex:1; background:#222; border:1px solid #444;">UPI</button>
+      <button id="methodBankBtn" class="btn method-btn" type="button" style="flex:1; background:#222; border:1px solid #444;">Bank</button>
     </div>
     <div id="withdrawMethodInfo" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
     <input class="input" id="withdrawAmount" type="number" placeholder="Min ₹100" />
     <div style="display:flex; gap:10px; margin-top:10px;">
-      <button id="submitWithdrawBtn" class="btn btn-withdraw" style="flex:1;">Submit Request</button>
-      <button class="btn" style="background:#444;" data-close-modal="withdrawModal">Close</button>
+      <button id="submitWithdrawBtn" class="btn btn-withdraw" type="button" style="flex:1;">Submit Request</button>
+      <button class="btn" type="button" style="background:#444;" data-close-modal="withdrawModal">Close</button>
     </div>
   </section>
 
-<script type="module">
-  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import { getDatabase, ref, get, set, push, onValue, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+  <!-- 1. NORMAL SCRIPT: Saare UI buttons (Firebase se alag, hamesha instant kaam karenge) -->
+  <script>
+    window.walletActiveTab = 'deposit';
+    window.walletCurrentMethod = 'UPI';
+    window.walletUserData = {};
 
-  const firebaseConfig = {
-    apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
-    authDomain: 'sr-ludo-4440b.firebaseapp.com',
-    databaseURL: 'https://sr-ludo-4440b-default-rtdb.firebaseio.com',
-    projectId: 'sr-ludo-4440b',
-    storageBucket: 'sr-ludo-4440b.firebasestorage.app',
-    messagingSenderId: '1080387235822',
-    appId: '1:1080387235822:web:77faea231641837950e8ff'
-  };
+    function formatIndianPhone(raw) {
+      var digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length === 10) return '+91' + digits;
+      if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
+      return '+' + digits;
+    }
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  const IMGBB_API_KEY = 'ca44783bda6779b5e3913432bd243b30';
+    function showModal(id) {
+      document.getElementById(id).classList.add('show');
+      document.getElementById('overlay').classList.add('show');
+    }
 
-  // Global variables
-  let userData = {};
-  let activeTab = 'deposit';
-  let currentMethod = 'UPI';
-  let phone = localStorage.getItem('sr_ludo_phone');
+    function closeModal(modal) {
+      if (modal) modal.classList.remove('show');
+      document.getElementById('overlay').classList.remove('show');
+    }
 
-  function formatIndianPhone(raw) {
-    const digits = String(raw || '').replace(/\D/g, '');
-    if (digits.length === 10) return '+91' + digits;
-    if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
-    return '+' + digits;
-  }
+    function renderWithdrawMethodInfo() {
+      var infoEl = document.getElementById('withdrawMethodInfo');
+      var u = window.walletUserData || {};
+      if (window.walletCurrentMethod === 'UPI') {
+        infoEl.innerHTML = u.upi_id ? 'UPI: ' + u.upi_id : '<span style="color:red">Profile mein UPI update karein!</span>';
+      } else {
+        infoEl.innerHTML = u.bank_acc ? 'A/C: ' + u.bank_acc + '<br>IFSC: ' + u.bank_ifsc : '<span style="color:red">Profile mein Bank details dalein!</span>';
+      }
+    }
 
-  const cashBal = document.getElementById('cashBal');
-  const winBal = document.getElementById('winBal');
-  const historyList = document.getElementById('historyList');
-  const referralWallet = document.getElementById('referralWallet');
-  const totalEarned = document.getElementById('totalEarned');
-  const totalRefers = document.getElementById('totalRefers');
-  const withdrawMethodInfo = document.getElementById('withdrawMethodInfo');
+    document.getElementById('addCashBtn').addEventListener('click', function() { showModal('depositModal'); });
+    document.getElementById('withdrawBtn').addEventListener('click', function() { renderWithdrawMethodInfo(); showModal('withdrawModal'); });
 
-  const fmt = (v = 0) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
-  const showModal = (id) => { document.getElementById(id).classList.add('show'); document.getElementById('overlay').classList.add('show'); };
-  const closeModal = (modal) => { modal.classList.remove('show'); document.getElementById('overlay').classList.remove('show'); };
-
-  // --- DIRECT LOCALSTORAGE SESSION CHECK ---
-  if (phone) {
-    phone = formatIndianPhone(phone);
-    localStorage.setItem('sr_ludo_phone', phone);
-    console.log("Authenticated as:", phone);
-    startAppLogic();
-  } else {
-    window.location.href = 'app.html';
-  }
-
-  function startAppLogic() {
-    // 1. User Balance Load Karein
-    onValue(ref(db, `users/${phone}`), (snap) => {
-      userData = snap.val() || {};
-      cashBal.textContent = fmt(userData.balance);
-      winBal.textContent = fmt(userData.win_balance);
-      referralWallet.textContent = fmt(userData.referral_balance);
-      totalEarned.textContent = fmt(userData.referral_earnings_total);
+    document.getElementById('methodUpiBtn').addEventListener('click', function() {
+      window.walletCurrentMethod = 'UPI';
+      this.classList.add('active');
+      document.getElementById('methodBankBtn').classList.remove('active');
       renderWithdrawMethodInfo();
     });
 
-    // 2. Referrals Load Karein
-    onValue(ref(db, `referrals/${phone}`), (snap) => {
-      totalRefers.textContent = Object.keys(snap.val() || {}).length;
+    document.getElementById('methodBankBtn').addEventListener('click', function() {
+      window.walletCurrentMethod = 'Bank';
+      this.classList.add('active');
+      document.getElementById('methodUpiBtn').classList.remove('active');
+      renderWithdrawMethodInfo();
     });
 
-    // 3. History Load Karein
-    loadHistory();
-  }
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.addEventListener('click', function() {
+        document.querySelectorAll('.tab').forEach(function(x) { x.classList.remove('active'); });
+        t.classList.add('active');
+        window.walletActiveTab = t.dataset.tab;
+        if (window.loadWalletHistory) window.loadWalletHistory();
+      });
+    });
 
-  // --- BAKI FUNCTIONS (History, Withdraw, Deposit) ---
-  const renderHistory = (records) => {
-    if (!records.length) { historyList.innerHTML = '<div class="item muted">No records found.</div>'; return; }
-    historyList.innerHTML = records.map(r => {
-      const status = (r.status || 'pending').toLowerCase();
-      const color = status === 'approved' ? '#38d17f' : (status === 'rejected' ? '#ff3d4d' : '#ffb34a');
-      return `<div class="item" style="border-left: 4px solid ${color}; background:rgba(255,255,255,0.02); padding:10px; margin-bottom:8px; border-radius:8px;">
-                <div style="display:flex; justify-content:space-between;">
-                  <strong>${fmt(r.amount)}</strong>
-                  <span style="color:${color}; font-weight:800; text-transform:uppercase; font-size:10px;">${status}</span>
-                </div>
-                <div class="muted" style="font-size:11px; margin-top:5px;">${new Date(r.time).toLocaleString('en-IN')}</div>
-              </div>`;
-    }).join('');
-  };
+    document.querySelectorAll('[data-close-modal]').forEach(function(b) {
+      b.addEventListener('click', function() { closeModal(document.getElementById(b.dataset.closeModal)); });
+    });
 
-  const loadHistory = async () => {
-    const path = activeTab === 'deposit' ? 'deposit_requests' : 'withdraw_requests';
-    const snap = await get(ref(db, path));
-    const all = snap.val() || {};
-    const filtered = Object.values(all).filter(i => i && i.phone === phone).sort((a,b) => (b.time || 0) - (a.time || 0));
-    renderHistory(filtered);
-  };
+    document.getElementById('menuBtn').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('overlay').classList.add('show');
+    });
 
-  const renderWithdrawMethodInfo = () => {
-    if (currentMethod === 'UPI') {
-      withdrawMethodInfo.innerHTML = userData.upi_id ? `UPI: ${userData.upi_id}` : '<span style="color:red">Profile mein UPI update karein!</span>';
+    document.getElementById('overlay').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('show');
+      document.querySelectorAll('.modal').forEach(function(m) { m.classList.remove('show'); });
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.clear();
+      window.location.href = 'app.html';
+    });
+  </script>
+
+  <!-- 2. FIREBASE MODULE: Balance, History, Deposit, Withdraw, Referral Transfer -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getDatabase, ref, get, set, push, onValue, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
+      authDomain: 'sr-ludo-4440b.firebaseapp.com',
+      databaseURL: 'https://sr-ludo-4440b-default-rtdb.firebaseio.com',
+      projectId: 'sr-ludo-4440b',
+      storageBucket: 'sr-ludo-4440b.firebasestorage.app',
+      messagingSenderId: '1080387235822',
+      appId: '1:1080387235822:web:77faea231641837950e8ff'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const IMGBB_API_KEY = 'ca44783bda6779b5e3913432bd243b30';
+
+    const cashBal = document.getElementById('cashBal');
+    const winBal = document.getElementById('winBal');
+    const historyList = document.getElementById('historyList');
+    const referralWallet = document.getElementById('referralWallet');
+    const totalEarned = document.getElementById('totalEarned');
+    const totalRefers = document.getElementById('totalRefers');
+
+    const fmt = (v = 0) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
+
+    let phone = localStorage.getItem('sr_ludo_phone');
+    if (phone) {
+      phone = formatIndianPhone(phone);
+      localStorage.setItem('sr_ludo_phone', phone);
+      startAppLogic();
     } else {
-      withdrawMethodInfo.innerHTML = userData.bank_acc ? `A/C: ${userData.bank_acc}<br>IFSC: ${userData.bank_ifsc}` : '<span style="color:red">Profile mein Bank details dalein!</span>';
-    }
-  };
-
-  // Transfer the referral wallet balance to the cash wallet
-  document.getElementById('withdrawReferralBtn').onclick = async () => {
-    const amountToMove = Number(userData.referral_balance || 0);
-
-    if (amountToMove <= 0) {
-      return alert('Referral wallet mein balance nahi hai!');
+      window.location.href = 'app.html';
     }
 
-    if (!confirm(`Kya aap ₹${amountToMove} apne cash wallet mein transfer karna chahte hain?`)) {
-      return;
-    }
-
-    try {
-      const userRef = ref(db, `users/${phone}`);
-      const tx = await runTransaction(userRef, (user) => {
-        if (user) {
-          const comm = Number(user.referral_balance || 0);
-          if (comm > 0) {
-            user.balance = (user.balance || 0) + comm;
-            user.referral_balance = 0;
-          }
-        }
-        return user;
+    function startAppLogic() {
+      onValue(ref(db, `users/${phone}`), (snap) => {
+        const u = snap.val() || {};
+        window.walletUserData = u;
+        cashBal.textContent = fmt(u.balance);
+        winBal.textContent = fmt(u.win_balance);
+        referralWallet.textContent = fmt(u.referral_balance);
+        totalEarned.textContent = fmt(u.referral_earnings_total);
+        renderWithdrawMethodInfo();
       });
 
-      if (tx.committed) {
-        alert('Success! Commission aapke Cash Wallet mein bhej diya gaya hai.');
-      } else {
-        alert('Transfer fail ho gaya. Kripya dobara koshish karein.');
-      }
-    } catch (error) {
-      console.error("Transfer Error:", error);
-      alert('Error: ' + error.message);
-    }
-  };
-
-  document.getElementById('addCashBtn').onclick = () => showModal('depositModal');
-  document.getElementById('withdrawBtn').onclick = () => { renderWithdrawMethodInfo(); showModal('withdrawModal'); };
-  document.getElementById('submitWithdrawBtn').onclick = async () => {
-    const amount = Number(document.getElementById('withdrawAmount').value);
-    if (userData.kyc_status !== 'verified') return alert('Pehle KYC verify karein!');
-    if (!amount || amount < 100) return alert('Min ₹100');
-    
-    try {
-      const userRef = ref(db, `users/${phone}`);
-      const tx = await runTransaction(userRef, (user) => {
-        if (!user) return user;
-        if ((user.win_balance || 0) < amount) return;
-        user.win_balance -= amount;
-        return user;
+      onValue(ref(db, `referrals/${phone}`), (snap) => {
+        totalRefers.textContent = Object.keys(snap.val() || {}).length;
       });
-      if (!tx.committed) throw new Error('Balance kam hai!');
-      
-      const reqRef = push(ref(db, 'withdraw_requests'));
-      await set(reqRef, { id: reqRef.key, phone, amount, status: 'pending', time: Date.now(), method: currentMethod });
-      alert('Request Sent!'); closeModal(document.getElementById('withdrawModal')); loadHistory();
-    } catch(e) { alert(e.message); }
-  };
 
-  document.getElementById('submitDepositBtn').onclick = async () => {
-    const amount = Number(document.getElementById('depositAmount').value);
-    const utr = document.getElementById('utrInput').value.trim();
-    const file = document.getElementById('depositSS').files[0];
-    const submitBtn = document.getElementById('submitDepositBtn');
+      loadHistory();
+    }
 
-    if (!amount || !utr || !file) return alert('Bhai, Amount, UTR aur Screenshot teeno zaruri hain!');
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Checking UTR...';
-
-    try {
-      const utrRef = ref(db, `used_utrs/${utr}`);
-      const utrSnap = await get(utrRef);
-
-      if (utrSnap.exists()) {
-        alert('❌ Already Submitted! Yeh UTR pehle hi kisi ne submit kar diya hai.');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit';
+    const renderHistory = (records) => {
+      if (!records.length) {
+        historyList.innerHTML = '<div class="item muted">No records found.</div>';
         return;
       }
+      historyList.innerHTML = records.map(r => {
+        const status = (r.status || 'pending').toLowerCase();
+        const color = status === 'approved' ? '#38d17f' : (status === 'rejected' ? '#ff3d4d' : '#ffb34a');
+        return `<div class="item" style="border-left: 4px solid ${color}; background:rgba(255,255,255,0.02); padding:10px; margin-bottom:8px; border-radius:8px;">
+                  <div style="display:flex; justify-content:space-between;">
+                    <strong>${fmt(r.amount)}</strong>
+                    <span style="color:${color}; font-weight:800; text-transform:uppercase; font-size:10px;">${status}</span>
+                  </div>
+                  <div class="muted" style="font-size:11px; margin-top:5px;">${new Date(r.time).toLocaleString('en-IN')}</div>
+                </div>`;
+      }).join('');
+    };
 
-      submitBtn.textContent = 'Uploading...';
-      const fd = new FormData(); 
-      fd.append('image', file);
-      
-      const resp = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
-      const json = await resp.json();
-      
-      if(!json.success) throw new Error("Image upload fail ho gaya!");
+    const loadHistory = async () => {
+      const path = window.walletActiveTab === 'deposit' ? 'deposit_requests' : 'withdraw_requests';
+      try {
+        const snap = await get(ref(db, path));
+        const all = snap.val() || {};
+        const filtered = Object.values(all).filter(i => i && i.phone === phone).sort((a, b) => (b.time || 0) - (a.time || 0));
+        renderHistory(filtered);
+      } catch (e) {
+        historyList.innerHTML = '<div class="item muted">History load nahi ho paayi.</div>';
+      }
+    };
+    window.loadWalletHistory = loadHistory;
 
-      const reqRef = push(ref(db, 'deposit_requests'));
-      await set(reqRef, { 
-        id: reqRef.key, 
-        phone, 
-        amount, 
-        utr, 
-        screenshot: json.data.url, 
-        status: 'pending', 
-        time: Date.now() 
-      });
+    document.getElementById('withdrawReferralBtn').addEventListener('click', async () => {
+      const amountToMove = Number((window.walletUserData || {}).referral_balance || 0);
+      if (amountToMove <= 0) return alert('Referral wallet mein balance nahi hai!');
+      if (!confirm(`Kya aap ₹${amountToMove} apne cash wallet mein transfer karna chahte hain?`)) return;
 
-      await set(utrRef, {
-        phone: phone,
-        time: Date.now()
-      });
+      try {
+        const tx = await runTransaction(ref(db, `users/${phone}`), (user) => {
+          if (user) {
+            const comm = Number(user.referral_balance || 0);
+            if (comm > 0) {
+              user.balance = (user.balance || 0) + comm;
+              user.referral_balance = 0;
+            }
+          }
+          return user;
+        });
+        if (tx.committed) alert('Success! Commission aapke Cash Wallet mein bhej diya gaya hai.');
+        else alert('Transfer fail ho gaya. Kripya dobara koshish karein.');
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    });
 
-      alert('✅ Submitted! Admin thodi der mein approve kar dega.');
-      closeModal(document.getElementById('depositModal')); 
-      loadHistory();
-      
-      document.getElementById('depositAmount').value = "";
-      document.getElementById('utrInput').value = "";
-      document.getElementById('depositSS').value = "";
+    document.getElementById('submitWithdrawBtn').addEventListener('click', async () => {
+      const amount = Number(document.getElementById('withdrawAmount').value);
+      if ((window.walletUserData || {}).kyc_status !== 'verified') return alert('Pehle KYC verify karein!');
+      if (!amount || amount < 100) return alert('Min ₹100');
 
-    } catch(e) { 
-      alert('Galti: ' + e.message); 
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit';
-    }
-  };
+      try {
+        const tx = await runTransaction(ref(db, `users/${phone}`), (user) => {
+          if (!user) return user;
+          if ((user.win_balance || 0) < amount) return;
+          user.win_balance -= amount;
+          return user;
+        });
+        if (!tx.committed) throw new Error('Balance kam hai!');
 
-  // UI Navigation
-  document.getElementById('methodUpiBtn').onclick = () => {
-    currentMethod = 'UPI';
-    document.getElementById('methodUpiBtn').classList.add('active');
-    document.getElementById('methodBankBtn').classList.remove('active');
-    renderWithdrawMethodInfo();
-  };
-  document.getElementById('methodBankBtn').onclick = () => {
-    currentMethod = 'Bank';
-    document.getElementById('methodBankBtn').classList.add('active');
-    document.getElementById('methodUpiBtn').classList.remove('active');
-    renderWithdrawMethodInfo();
-  };
-  document.querySelectorAll('.tab').forEach(t => t.onclick = () => { 
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); 
-    t.classList.add('active'); activeTab = t.dataset.tab; loadHistory(); 
-  });
-  document.querySelectorAll('[data-close-modal]').forEach(b => b.onclick = () => closeModal(document.getElementById(b.dataset.closeModal)));
-  document.getElementById('menuBtn').onclick = () => { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show'); };
-  document.getElementById('overlay').onclick = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); };
-  document.getElementById('logoutBtn').onclick = () => { localStorage.clear(); window.location.href = 'app.html'; };
-</script>
+        const reqRef = push(ref(db, 'withdraw_requests'));
+        await set(reqRef, { id: reqRef.key, phone, amount, status: 'pending', time: Date.now(), method: window.walletCurrentMethod });
+        alert('Request Sent!');
+        closeModal(document.getElementById('withdrawModal'));
+        loadHistory();
+      } catch (e) {
+        alert(e.message);
+      }
+    });
+
+    document.getElementById('submitDepositBtn').addEventListener('click', async () => {
+      const amount = Number(document.getElementById('depositAmount').value);
+      const utr = document.getElementById('utrInput').value.trim();
+      const file = document.getElementById('depositSS').files[0];
+      const submitBtn = document.getElementById('submitDepositBtn');
+
+      if (!amount || !utr || !file) return alert('Bhai, Amount, UTR aur Screenshot teeno zaruri hain!');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking UTR...';
+
+      try {
+        const utrRef = ref(db, `used_utrs/${utr}`);
+        const utrSnap = await get(utrRef);
+
+        if (utrSnap.exists()) {
+          alert('❌ Already Submitted! Yeh UTR pehle hi kisi ne submit kar diya hai.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit';
+          return;
+        }
+
+        submitBtn.textContent = 'Uploading...';
+        const fd = new FormData();
+        fd.append('image', file);
+        const resp = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
+        const json = await resp.json();
+        if (!json.success) throw new Error('Image upload fail ho gaya!');
+
+        const reqRef = push(ref(db, 'deposit_requests'));
+        await set(reqRef, {
+          id: reqRef.key,
+          phone,
+          amount,
+          utr,
+          screenshot: json.data.url,
+          status: 'pending',
+          time: Date.now()
+        });
+
+        await set(utrRef, { phone: phone, time: Date.now() });
+
+        alert('✅ Submitted! Admin thodi der mein approve kar dega.');
+        closeModal(document.getElementById('depositModal'));
+        loadHistory();
+
+        document.getElementById('depositAmount').value = '';
+        document.getElementById('utrInput').value = '';
+        document.getElementById('depositSS').value = '';
+      } catch (e) {
+        alert('Galti: ' + e.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+      }
+    });
+  </script>
 </body>
 </html>
-
