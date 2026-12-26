@@ -308,7 +308,21 @@
         var amount = Number(document.getElementById('withdrawAmount').value);
         var u = window.walletUserData || {};
 
-        if (u.kyc_status !== 'verified') return alert('Pehle KYC verify karein!');
+btn.disabled = true;
+btn.textContent = 'Checking KYC...';
+
+var kycRes = await fetch(DB_URL + '/users/' + encPhone + '.json');
+var freshUser = (await kycRes.json()) || {};
+window.walletUserData = freshUser;
+
+var kycStatus = String(freshUser.kyc_status || '').trim().toLowerCase();
+if (kycStatus !== 'verified') {
+  btn.disabled = false;
+  btn.textContent = 'Submit Request';
+  return alert('Pehle KYC verify karein! (Current status: ' + (kycStatus || 'pending') + ')');
+}
+
+u = freshUser;
         if (!amount || amount < 100) return alert('Min ₹100 withdraw kar sakte hain!');
         if (Number(u.win_balance || 0) < amount) return alert('Winning balance kam hai!');
 
