@@ -730,6 +730,12 @@
         <button id="rulesBtn" class="btn-muted" type="button">Rules</button>
       </section>
 
+      <!-- New Year Offer Banner (1 Jan - 15 Jan 2027) -->
+      <div style="margin:12px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;text-align:center;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(37,99,235,.2);">
+        🎉 New Year Special: Sirf 2% Platform Fee!<br>
+        <span style="font-size:11px;font-weight:500;opacity:.92;">Valid: 1 Jan – 15 Jan 2027 (All Battles)</span>
+      </div>
+
       <section class="section card">
         <h3 class="title">Create Battle</h3>
         <p class="muted small">Enter amount (multiples of 50 only). Smart deduction: win_balance first, then cash wallet.</p>
@@ -853,11 +859,23 @@
       return `SR Player-${phStr.slice(-4)}`;
     };
     const statusClass = (st = '') => ({ open: 'st-open', playing: 'st-playing', pending: 'st-dispute', dispute: 'st-dispute', completed: 'st-completed' }[st] || '');
+
+    // --- NEW YEAR OFFER: 2% PLATFORM FEE (1 Jan 2027 - 15 Jan 2027) ---
+    const isNewYearOfferActive = () => {
+      const now = Date.now();
+      const start = new Date('2027-01-01T00:00:00+05:30').getTime();
+      const end = new Date('2027-01-15T23:59:59+05:30').getTime();
+      return now >= start && now <= end;
+    };
+
     const computeWinAmount = (amount) => {
       const a = Number(amount || 0);
       if (a <= 0) return 0;
+      const pool = a * 2;
+      if (isNewYearOfferActive()) {
+        return Math.round(pool - (pool * 0.02));
+      }
       if (a >= 500) {
-        const pool = a * 2;
         return Math.round(pool - (pool * 0.025));
       }
       return Math.round(a * 1.9);
