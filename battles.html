@@ -1,215 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/png" href="classic2.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>RTS Ludo | Battles</title>
+  <title>RTS LUDO | Battles</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #040913;
-      --card: #0d1b33;
-      --card-2: #102340;
-      --text: #e8efff;
-      --muted: #9fb0d1;
-      --line: rgba(255, 255, 255, 0.08);
+      --app-bg: #f1f5f9;
+      --header: #1e293b;
+      --card: #ffffff;
+      --text-dark: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
       --accent: #2f7bff;
       --accent-2: #18b3ff;
       --gold-1: #a86b00;
       --gold-2: #ffd05a;
-      --danger: #ff3d4d;
-      --ok: #38d17f;
-      --warn: #ffb34a;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --warn: #b45309;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
     * { box-sizing: border-box; }
-
-    @keyframes pageFadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes roomCodeReveal {
-      from { opacity: 0; transform: translateY(7px) scale(.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes buttonSpinner {
-      to { transform: rotate(360deg); }
-    }
     body {
-      animation: pageFadeIn .24s ease-out both;
       margin: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Inter', sans-serif;
       background: radial-gradient(1200px 500px at 50% -200px, #154b99 0%, var(--bg) 65%);
-      color: var(--text);
+      color: var(--text-dark);
+      min-height: 100vh;
     }
     .app {
       max-width: 540px;
       margin: 0 auto;
       min-height: 100vh;
-      border-left: 1px solid rgba(255,255,255,.05);
-      border-right: 1px solid rgba(255,255,255,.05);
-      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
-      padding-bottom: 86px;
+      background: var(--app-bg);
+      padding-bottom: 90px;
+      position: relative;
     }
     .sticky-header {
       position: sticky;
       top: 0;
-      z-index: 30;
-      backdrop-filter: blur(10px);
-      background: rgba(4, 9, 19, 0.88);
-      border-bottom: 1px solid var(--line);
-      padding: 12px;
+      z-index: 100;
+      background: var(--header);
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      color: #ffffff;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .back-btn {
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,.04);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 10px;
       text-decoration: none;
-      font-size: 13px;
-      white-space: nowrap;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+      flex-shrink: 0;
     }
     .wallets { display: flex; gap: 8px; }
     .pill {
-      min-width: 108px;
+      min-width: 96px;
       border-radius: 999px;
-      padding: 7px 11px;
-      font-size: 12px;
-      border: 1px solid rgba(255,255,255,.24);
+      padding: 6px 11px;
+      font-size: 11px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: inset 0 -8px 16px rgba(0,0,0,0.24);
+      color: #ffffff;
     }
-    .pill strong { display: block; margin-top: 1px; font-size: 14px; }
+    .pill strong { display: block; font-size: 13px; margin-top: 2px; }
     .cash { background: linear-gradient(130deg, #0f49b3, #2a89ff); }
     .winning { background: linear-gradient(130deg, var(--gold-1), var(--gold-2)); color: #1f1711; }
 
-    .content { padding: 14px; }
+    .content { padding: 15px; }
     .section { margin-top: 14px; }
+    .section:first-child { margin-top: 0; }
     .row { display: flex; gap: 8px; align-items: center; }
     .space-between { justify-content: space-between; }
     .online {
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      background: #ffffff;
       border: 1px solid var(--line);
-      background: rgba(255,255,255,.03);
       border-radius: 999px;
       padding: 8px 12px;
-      color: var(--muted);
+      color: #334155;
       font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--danger);
-      box-shadow: 0 0 10px var(--danger);
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.18);
       animation: blink 1.05s infinite;
     }
-    @keyframes blink {
-      0%,100% { opacity: 1; transform: scale(1); }
-      50% { opacity: .35; transform: scale(.8); }
-    }
-    .btn, .btn-muted, .back-btn {
-      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease, background-color .16s ease;
-    }
-    .btn:hover, .btn-muted:hover, .back-btn:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, .16);
-    }
-    .btn:active, .btn-muted:active, .back-btn:active {
-      transform: scale(.975);
-    }
-    button:disabled {
-      cursor: not-allowed;
-      opacity: .68;
-      filter: saturate(.75);
-      box-shadow: none;
-    }
-    .btn-spinner {
-      display: inline-block;
-      width: 13px;
-      height: 13px;
-      margin-right: 7px;
-      vertical-align: -2px;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
-      border-radius: 50%;
-      animation: buttonSpinner .65s linear infinite;
-    }
-    .btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 11px 12px;
-      color: #fff;
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    .offer-banner {
+      margin: 12px 0;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e293b, #0f49b3);
+      border: 1.5px solid var(--gold-2);
+      color: #ffffff;
+      text-align: center;
+      font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
-      background: linear-gradient(100deg, var(--accent), var(--accent-2));
+      box-shadow: var(--shadow);
     }
-    .btn-muted {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: var(--text);
-      background: rgba(255,255,255,.05);
-      cursor: pointer;
+    .offer-banner span {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #e2e8f0;
     }
-    .btn-gold { background: linear-gradient(130deg, #9b6400, #ffcf57); color: #1f1711; }
-    .btn-danger { background: linear-gradient(120deg, #c71c30, #ff3d4d); }
-    .btn-win { background: linear-gradient(120deg, #0f8f45, #25cc71); }
-    .full { width: 100%; }
 
     .card {
       margin-top: 10px;
-      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
-      background: linear-gradient(160deg, var(--card), var(--card-2));
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 15px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
     }
     .muted { color: var(--muted); }
-    .title { margin: 0; font-size: 17px; }
-    .small { font-size: 12px; }
+    .small { font-size: 12px; line-height: 1.45; }
     .input {
       width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: rgba(255,255,255,.03);
-      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text-dark);
       padding: 12px;
       outline: none;
+      font-family: inherit;
+      font-size: 14px;
     }
+    .input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .input:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--accent);
+      min-height: 44px;
+    }
+    .btn-muted {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #1e293b;
+      background: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .btn-gold { background: linear-gradient(130deg, var(--gold-1), var(--gold-2)); color: #1f1711; font-weight: 800; }
+    .btn-danger { background: linear-gradient(120deg, #b91c1c, #ef4444); color: #ffffff; }
+    .btn-win { background: linear-gradient(120deg, #0e9245, #25d366); color: #ffffff; }
+    .full { width: 100%; }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+
     .status {
       display: inline-flex;
       align-items: center;
-      font-size: 11px;
+      font-size: 10px;
+      font-weight: 800;
       border-radius: 999px;
+      padding: 5px 10px;
       border: 1px solid var(--line);
-      padding: 5px 9px;
+      text-transform: uppercase;
+      white-space: nowrap;
     }
-    .st-open { color: var(--warn); }
-    .st-playing { color: #82b9ff; }
-    .st-dispute { color: #ffc978; }
-    .st-completed { color: #7fffbc; }
+    .st-open { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+    .st-playing { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+    .st-dispute { color: #9a3412; background: #ffedd5; border-color: #fed7aa; }
+    .st-completed { color: #166534; background: #dcfce7; border-color: #bbf7d0; }
+
     .win-highlight {
-      color: #38d17f;
-      font-size: 18px;
+      color: var(--ok);
+      font-size: 17px;
       font-weight: 800;
       display: block;
-      margin-top: 5px;
+      margin-top: 6px;
+    }
+    .room-code {
+      margin-top: 10px;
+      font-size: 28px;
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: #0f49b3;
+      text-align: center;
+      background: #eff6ff;
+      border: 1.5px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px;
     }
     .room-actions {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 10px;
-    }
-    .room-actions > button {
-      flex: 1;
-      min-width: 0;
     }
     .room-help {
       margin-top: 6px;
@@ -217,457 +248,47 @@
       color: var(--muted);
       font-size: 11px;
     }
-    .room-code {
-      animation: roomCodeReveal .22s ease-out both;
-      margin-top: 8px;
-      font-size: 30px;
-      letter-spacing: 1px;
-      font-weight: 800;
-      color: #ffd76c;
-      text-align: center;
-      border: 1px dashed rgba(255, 215, 108, 0.6);
-      border-radius: 12px;
-      padding: 8px;
-    }
 
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,.55);
+      background: rgba(0,0,0,0.6);
       display: none;
-      z-index: 50;
+      z-index: 140;
     }
     .overlay.show { display: block; }
     .modal {
       position: fixed;
-      z-index: 60;
-      width: min(92%, 460px);
+      z-index: 200;
+      width: min(92%, 440px);
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: #08162c;
-      padding: 14px;
+      border-radius: 18px;
+      background: #ffffff;
+      color: var(--text-dark);
+      padding: 18px;
       display: none;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
     }
-    .modal.show { display: block; animation: pageFadeIn .18s ease-out both; }
+    .modal.show { display: block; }
+    .modal ul { padding-left: 18px; margin: 10px 0 14px; }
+    .modal li { margin-bottom: 6px; }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-      }
-    }
-
-    :root {
-      color-scheme: light;
-      --bg: #f4f7fc;
-      --card: #ffffff;
-      --card-2: #f8faff;
-      --text: #17243b;
-      --muted: #64748b;
-      --line: #dce5f1;
-      --accent: #2563eb;
-      --accent-2: #3b82f6;
-      --gold-1: #dbeafe;
-      --gold-2: #bfdbfe;
-      --danger: #dc3545;
-      --ok: #15803d;
-      --warn: #b45309;
-    }
-    html { background: var(--bg); }
-    body {
-      background: linear-gradient(180deg, #edf4ff 0, #f7f9fd 280px, var(--bg) 100%);
-      color: var(--text);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
-    .app {
-      background: transparent;
-      border-left-color: #e6edf7;
-      border-right-color: #e6edf7;
-    }
-    .sticky-header {
-      background: rgba(255,255,255,.92);
-      border-bottom-color: var(--line);
-      box-shadow: 0 4px 18px rgba(28, 55, 96, .045);
-      backdrop-filter: blur(14px);
-    }
-    .back-btn {
-      background: #fff;
-      border-color: var(--line);
-      color: #243650;
-      box-shadow: 0 1px 2px rgba(16, 35, 66, .04);
-    }
-    .pill {
-      border-color: #d8e4f5;
-      color: #203451;
-      box-shadow: 0 2px 8px rgba(26, 57, 100, .04);
-    }
-    .cash {
-      background: linear-gradient(135deg, #eaf2ff, #dbeafe);
-      color: #1d4ed8;
-    }
-    .winning {
-      background: linear-gradient(135deg, #ecfdf3, #d1fae5);
-      color: #166534;
-      border-color: #bbf7d0;
-    }
-    .online {
-      background: #fff;
-      border-color: var(--line);
-      color: #52647d;
-    }
-    .dot {
-      background: #16a34a;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, .12);
-    }
-    .btn, .btn-muted, .back-btn {
-      font-family: inherit;
-      font-weight: 700;
-      letter-spacing: -.01em;
-    }
-    .btn {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      box-shadow: 0 4px 10px rgba(37, 99, 235, .14);
-    }
-    .btn:hover {
-      filter: none;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      box-shadow: 0 7px 16px rgba(37, 99, 235, .2);
-    }
-    .btn-muted {
-      background: #fff;
-      border-color: #d7e1ef;
-      color: #334761;
-    }
-    .btn-muted:hover, .back-btn:hover {
-      background: #f1f6ff;
-      filter: none;
-      box-shadow: 0 4px 12px rgba(30, 64, 120, .09);
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-      color: #1d4ed8;
-      box-shadow: none;
-    }
-    .btn-gold:hover {
-      background: linear-gradient(135deg, #bfdbfe, #93c5fd);
-    }
-    .btn-win {
-      background: linear-gradient(135deg, #15803d, #22a06b);
-      color: #fff;
-    }
-    .btn-danger {
-      background: linear-gradient(135deg, #dc3545, #ef4444);
-      color: #fff;
-    }
-    .card {
-      background: #fff;
-      border-color: #e0e8f3;
-      box-shadow: 0 5px 18px rgba(27, 50, 83, .045);
-    }
-    .card:hover {
-      border-color: #c8d8ef;
-      box-shadow: 0 8px 24px rgba(27, 50, 83, .075);
-    }
-    .title { color: #17243b; letter-spacing: -.025em; }
-    .muted, .small.muted { color: var(--muted); }
-    .input {
-      background: #fff;
-      border-color: #d5e0ee;
-      color: #17243b;
-      font: inherit;
-      box-shadow: inset 0 1px 2px rgba(20, 42, 75, .025);
-    }
-    .input::placeholder { color: #91a0b5; }
-    .input:focus {
-      border-color: #60a5fa;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, .13);
-    }
-    .status {
-      background: #f8fafc;
-      border-color: #dce5f1;
-      font-weight: 700;
-      letter-spacing: .035em;
-    }
-    .st-open { color: #a16207; background: #fffbeb; border-color: #fde68a; }
-    .st-playing { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
-    .st-dispute { color: #b45309; background: #fff7ed; border-color: #fed7aa; }
-    .st-completed { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
-    .win-highlight { color: #15803d; }
-    .room-code {
-      color: #1d4ed8;
-      background: #eff6ff;
-      border: 1px dashed #93c5fd;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: .08em;
-    }
-    .room-help { color: #64748b; }
-    .overlay { background: rgba(15, 23, 42, .42); backdrop-filter: blur(3px); }
-    .modal {
-      background: #fff;
-      color: #17243b;
-      border-color: #dce5f1;
-      box-shadow: 0 24px 70px rgba(15, 23, 42, .2);
-    }
-    .modal input, .modal select, .modal textarea {
-      color: #17243b;
-    }
-    button:focus-visible, a:focus-visible, input:focus-visible {
-      outline: 3px solid rgba(59, 130, 246, .35);
-      outline-offset: 2px;
-    }
-    @media (max-width: 380px) {
-      .sticky-header { padding: 9px; gap: 6px; }
-      .pill { min-width: 88px; padding: 6px 9px; font-size: 11px; }
-      .pill strong { font-size: 13px; }
-      .content { padding: 10px; }
-      .room-code { font-size: 27px; }
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { width: 100%; max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
-    body { width: 100%; max-width: 100%; min-width: 0; margin: 0; overflow-x: clip; }
-    img, svg, video, canvas { max-width: 100%; height: auto; }
-    button, input, select, textarea { max-width: 100%; font: inherit; }
-    button, .btn, .btn-muted, .back-btn { min-height: 44px; touch-action: manipulation; }
-    input, select, textarea { min-height: 44px; font-size: 16px; }
-    .app { width: 100%; max-width: 760px; min-width: 0; margin: 0 auto; }
-    .content, main, section, .card, .modal, .battle-card, .battle-item {
-      min-width: 0; max-width: 100%;
-    }
-    .card, .modal { overflow-wrap: anywhere; }
-    .room-code { max-width: 100%; overflow-wrap: anywhere; }
-    .room-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .room-actions > * { flex: 1 1 120px; min-width: 0; }
-    .room-actions button { width: 100%; white-space: normal; }
-    @media (max-width: 600px) {
-      body { font-size: 14px; }
-      .app { border-left: 0 !important; border-right: 0 !important; }
-      .sticky-header {
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 12px;
-      }
-      .sticky-header > * { min-width: 0; }
-      .content, main, .page-content { padding-left: 12px !important; padding-right: 12px !important; }
-      .pill { min-width: 0; max-width: 100%; padding: 7px 10px; border-radius: 12px; }
-      .pill strong { font-size: 13px; }
-      .card { padding: 14px !important; border-radius: 16px; }
-      .btn, .btn-muted, .btn-gold, .btn-win, .btn-danger {
-        min-height: 46px;
-        padding: 11px 14px;
-        border-radius: 12px;
-        line-height: 1.25;
-      }
-      .input { width: 100%; min-width: 0; }
-      .room-code { font-size: clamp(22px, 7vw, 30px); letter-spacing: .06em; }
-      .room-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .room-actions > * { min-width: 0; }
-      .room-actions button { padding-inline: 8px; font-size: 12px; }
-      .modal {
-        width: calc(100vw - 24px) !important;
-        max-width: 480px;
-        max-height: calc(100dvh - 24px);
-        overflow-y: auto;
-        margin: 12px;
-        border-radius: 18px;
-      }
-      .overlay { padding: 12px !important; align-items: center; }
-      table { display: block; max-width: 100%; overflow-x: auto; }
-      .grid, .row, .flex-row { min-width: 0; }
-    }
-    @media (max-width: 380px) {
-      .sticky-header { gap: 6px; padding: 8px; }
-      .pill { padding: 6px 8px; font-size: 11px; }
-      .content, main, .page-content { padding-left: 8px !important; padding-right: 8px !important; }
-      .card { padding: 12px !important; }
-      .room-actions { grid-template-columns: minmax(0, 1fr); }
-      .room-actions button { font-size: 13px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-    }
-
-    .overlay {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-    }
-    .modal {
-      box-sizing: border-box !important;
-      width: min(460px, calc(100vw - 32px)) !important;
-      max-width: calc(100vw - 32px) !important;
-      min-width: 0 !important;
-      left: 50% !important;
-      right: auto !important;
-      transform: translate(-50%, -50%) !important;
-      max-height: calc(100dvh - 32px) !important;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      overscroll-behavior: contain;
-      overflow-wrap: anywhere;
-      word-break: normal;
-      padding: clamp(14px, 4vw, 22px) !important;
-      margin: 0 !important;
-      -webkit-overflow-scrolling: touch;
-    }
-    .modal *,
-    .modal *::before,
-    .modal *::after {
-      box-sizing: border-box;
-      min-width: 0;
-      max-width: 100%;
-    }
-    .modal .row,
-    .modal .room-actions,
-    .modal .flex-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .modal input:not([type="checkbox"]):not([type="radio"]),
-    .modal select,
-    .modal textarea {
-      width: 100% !important;
-      min-width: 0 !important;
-      max-width: 100% !important;
-    }
-    .modal button,
-    .modal .btn,
-    .modal .btn-muted {
-      min-width: 0;
-      max-width: 100%;
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-    .modal img,
-    .modal video,
-    .modal canvas,
-    .modal iframe {
-      max-width: 100% !important;
-    }
-    @media (max-width: 600px) {
-      .modal {
-        width: calc(100vw - 24px) !important;
-        max-width: calc(100vw - 24px) !important;
-        max-height: calc(100dvh - 24px) !important;
-        top: 50% !important;
-        left: 50% !important;
-        border-radius: 18px !important;
-        padding: 16px !important;
-      }
-      .modal .row > button,
-      .modal .row > .btn,
-      .modal .row > .btn-muted {
-        flex: 1 1 120px;
-      }
-      .modal h1, .modal h2, .modal h3 {
-        font-size: clamp(17px, 5vw, 21px);
-        line-height: 1.3;
-        overflow-wrap: anywhere;
-      }
-      .modal p, .modal li, .modal label {
-        line-height: 1.55;
-        overflow-wrap: anywhere;
-      }
-    }
-    @media (max-width: 360px) {
-      .modal {
-        width: calc(100vw - 16px) !important;
-        max-width: calc(100vw - 16px) !important;
-        max-height: calc(100dvh - 16px) !important;
-        padding: 13px !important;
-      }
-      .modal .row > button,
-      .modal .row > .btn,
-      .modal .row > .btn-muted {
-        flex-basis: 100%;
-        width: 100%;
-      }
-    }
-
-    .row { min-width: 0; flex-wrap: wrap; }
-    .row > * { min-width: 0; }
-    .row.space-between {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: nowrap;
-      gap: 10px;
-    }
-    .row.space-between > strong { flex: 0 1 auto; min-width: 0; }
-    .status {
-      display: inline-flex !important;
-      flex: 0 0 auto;
-      align-items: center;
-      justify-content: center;
-      align-self: center;
-      width: max-content;
-      max-width: 100%;
-      min-height: 26px;
-      line-height: 1.2;
-      white-space: nowrap;
-      word-break: keep-all;
-      overflow-wrap: normal;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-    }
-    .status::before {
-      content: "";
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      flex: 0 0 6px;
-      border-radius: 50%;
-      margin-right: 6px;
-      background: currentColor;
-    }
-    .st-open { color: #a16207 !important; background: #fffbeb !important; border-color: #fde68a !important; }
-    .st-playing { color: #1d4ed8 !important; background: #eff6ff !important; border-color: #bfdbfe !important; }
-    .st-dispute { color: #b45309 !important; background: #fff7ed !important; border-color: #fed7aa !important; }
-    .st-completed { color: #15803d !important; background: #f0fdf4 !important; border-color: #bbf7d0 !important; }
-    .status[class*="cancel"] { color: #b91c1c !important; background: #fef2f2 !important; border-color: #fecaca !important; }
-    .btn.is-loading { opacity: .82; cursor: wait; pointer-events: none; }
     .btn-spinner {
       display: inline-block;
-      width: 14px;
-      height: 14px;
-      flex: 0 0 14px;
+      width: 13px;
+      height: 13px;
+      margin-right: 6px;
+      vertical-align: -2px;
       border: 2px solid currentColor;
       border-right-color: transparent;
       border-radius: 50%;
-      animation: rtsSpin .7s linear infinite;
-      vertical-align: -2px;
+      animation: rtsSpin 0.65s linear infinite;
     }
-    .btn-loading-content {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-width: 0;
-      white-space: nowrap;
-    }
+    .btn-loading-content { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .rts-page-loader {
       position: fixed;
       inset: 0;
@@ -677,35 +298,42 @@
       justify-content: center;
       flex-direction: column;
       gap: 12px;
-      background: rgba(247, 250, 255, .97);
-      color: #1d4ed8;
+      background: rgba(241, 245, 249, 0.96);
+      color: #1e293b;
       transition: opacity .2s ease, visibility .2s ease;
     }
     .rts-page-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .rts-loader-mark {
-      width: 42px; height: 42px;
-      border: 4px solid #dbeafe;
-      border-top-color: #2563eb;
+      width: 40px; height: 40px;
+      border: 4px solid #cbd5e1;
+      border-top-color: var(--accent);
       border-radius: 50%;
       animation: rtsSpin .75s linear infinite;
     }
     .rts-loader-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; }
     @keyframes rtsSpin { to { transform: rotate(360deg); } }
-    @media (max-width: 600px) {
-      .row.space-between { gap: 8px; }
-      .row.space-between > strong { font-size: 15px; }
-      .status { font-size: 9px; padding: 5px 8px; min-height: 25px; }
-      .row:has(> .input) { align-items: stretch; }
-      .row:has(> .input) .input { flex: 1 1 100%; width: 100%; }
-      .row:has(> .input) button { flex: 1 1 100%; width: 100%; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: min(540px, 100%);
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 10px 0;
+      z-index: 100;
     }
-    @media (max-width: 340px) {
-      .row.space-between { align-items: flex-start; flex-wrap: wrap; }
-      .row.space-between > strong { flex-basis: 100%; }
+    .nav-item {
+      color: #64748b;
+      text-align: center;
+      font-size: 11px;
+      text-decoration: none;
+      font-weight: 600;
     }
-    @media (prefers-reduced-motion: reduce) {
-      .btn-spinner, .rts-loader-mark { animation-duration: 1.5s; }
-    }
+    .nav-item.active { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -717,9 +345,11 @@
 
   <div class="app">
     <header class="sticky-header">
-      <a class="back-btn" href="app.html">← Home</a>
+      <div class="header-left">
+        <a class="back-btn" href="app.html">←</a>
+      </div>
       <div class="wallets">
-        <div class="pill cash">Cash<strong id="cashAmount">₹0</strong></div>
+        <div class="pill cash" onclick="window.location.href='wallet.html'" style="cursor:pointer;">Cash<strong id="cashAmount">₹0</strong></div>
         <div class="pill winning">Winning<strong id="winAmount">₹0</strong></div>
       </div>
     </header>
@@ -731,17 +361,17 @@
       </section>
 
       <!-- New Year Offer Banner (1 Jan - 15 Jan 2027) -->
-      <div style="margin:12px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;text-align:center;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(37,99,235,.2);">
-        🎉 New Year Special: Sirf 2% Platform Fee!<br>
-        <span style="font-size:11px;font-weight:500;opacity:.92;">Valid: 1 Jan – 15 Jan 2027 (All Battles)</span>
+      <div class="offer-banner">
+        🎉 New Year Special: Sirf 2% Platform Fee!
+        <span>Valid: 1 Jan – 15 Jan 2027 (All Battles)</span>
       </div>
 
       <section class="section card">
         <h3 class="title">Create Battle</h3>
-        <p class="muted small">Enter amount (multiples of 50 only). Smart deduction: win_balance first, then cash wallet.</p>
+        <p class="muted small" style="margin:0 0 10px;">Enter amount (multiples of 50 only). Smart deduction: win_balance first, then cash wallet.</p>
         <div class="row">
           <input id="battleAmount" class="input" type="number" min="50" step="50" placeholder="e.g. 100" />
-          <button id="createBattleBtn" class="btn" type="button">Create</button>
+          <button id="createBattleBtn" class="btn" type="button" style="white-space:nowrap;">Create</button>
         </div>
       </section>
 
@@ -760,6 +390,14 @@
         <div id="allLiveBattles"></div>
       </section>
     </main>
+
+    <nav class="bottom-nav">
+      <a href="app.html" class="nav-item">🏠<br>Home</a>
+      <a href="battles.html" class="nav-item active">🎮<br>Battles</a>
+      <a href="refer.html" class="nav-item">🎁<br>Refer</a>
+      <a href="wallet.html" class="nav-item">💼<br>Wallet</a>
+      <a href="profile.html" class="nav-item">👤<br>Profile</a>
+    </nav>
   </div>
 
   <div id="overlay" class="overlay"></div>
@@ -787,7 +425,7 @@
     <h3 class="title">Upload Winning Screenshot</h3>
     <p class="small muted">Screenshot required for "I WIN" claim. Match will move to dispute for admin verification.</p>
     <input id="winFile" class="input" type="file" accept="image/*" />
-    <div class="row" style="margin-top:10px;">
+    <div class="row" style="margin-top:12px;">
       <button id="submitWinBtn" class="btn btn-gold full" type="button">Upload & Submit</button>
       <button class="btn-muted" data-close-modal="winModal" type="button">Cancel</button>
     </div>
@@ -796,16 +434,14 @@
   <section id="cancelModal" class="modal">
     <h3 class="title">Bhai, Kya Hua?</h3>
     <p class="small muted">Admin ko batane ke liye ek reason chuno:</p>
-    
-    <select id="cancelReason" class="input" style="margin-top:10px; background: #102340; color: white;">
+    <select id="cancelReason" class="input" style="margin-top:8px;">
       <option value="Opponent start nahi kar raha">Opponent start nahi kar raha</option>
       <option value="Galat Room Code diya hai">Galat Room Code diya hai</option>
       <option value="Mujhe cancel karna hai">Mujhe cancel karna hai (Personal Reason)</option>
       <option value="Technical Issue / Game Stuck">Technical Issue / Game Stuck</option>
     </select>
-
-    <button id="sendCancelWhatsApp" class="btn btn-gold full" style="margin-top:15px;">WhatsApp Pe Bhejo</button>
-    <button class="btn-muted full" style="margin-top:8px;" data-close-modal="cancelModal">Band Karo</button>
+    <button id="sendCancelWhatsApp" class="btn btn-gold full" style="margin-top:14px;" type="button">WhatsApp Pe Bhejo</button>
+    <button class="btn-muted full" style="margin-top:8px;" data-close-modal="cancelModal" type="button">Band Karo</button>
   </section>
 
   <script type="module">
@@ -854,13 +490,13 @@
 
     const fmt = (n = 0) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
     const maskPhone = (ph) => {
-      if (!ph) return 'SR Player';
+      if (!ph) return 'RTS Player';
       const phStr = ph.toString();
-      return `SR Player-${phStr.slice(-4)}`;
+      return `RTS Player-${phStr.slice(-4)}`;
     };
     const statusClass = (st = '') => ({ open: 'st-open', playing: 'st-playing', pending: 'st-dispute', dispute: 'st-dispute', completed: 'st-completed' }[st] || '');
 
-    // --- NEW YEAR OFFER: 2% PLATFORM FEE (1 Jan 2027 - 15 Jan 2027) ---
+    // --- NEW YEAR OFFER: FLAT 2% PLATFORM FEE (1 Jan 2027 - 15 Jan 2027) ---
     const isNewYearOfferActive = () => {
       const now = Date.now();
       const start = new Date('2027-01-01T00:00:00+05:30').getTime();
@@ -932,7 +568,6 @@
 
         if (referrerPhone) {
           const commission = Math.round(winAmount * 0.01053);
-          
           if (commission > 0) {
             const referrerRef = ref(db, `users/${referrerPhone}`);
             await runTransaction(referrerRef, (user) => {
@@ -953,7 +588,7 @@
           }
         }
       } catch (error) {
-        console.error("Commission Error:", error);
+        console.error('Commission Error:', error);
       }
     }
 
@@ -979,7 +614,7 @@
         return;
       }
 
-      const restoreCreateButton = setButtonLoading(createBattleBtn, 'Creating battle');
+      const restoreCreateButton = setButtonLoading(createBattleBtn, 'Creating');
       try {
         const available = Number(myUser.win_balance || 0) + Number(myUser.balance || 0);
         if (available < amount) throw new Error('Insufficient wallet balance for this battle amount.');
@@ -1220,7 +855,7 @@
         return `
           <div class="card">
             <div class="row space-between">
-              <strong>₹${b.amount}</strong>
+              <strong style="font-size:16px;">₹${b.amount}</strong>
               <span class="status ${statusClass(b.status)}">${b.status.toUpperCase()}</span>
             </div>
             <div class="win-highlight">Win: ${fmt(b.winAmount)}</div>
@@ -1228,7 +863,7 @@
             <div class="row" style="margin-top:10px;">
               ${mine
                 ? `<button class="btn-danger btn full" data-action="cancel" data-id="${b.id}" type="button">Cancel (Refund)</button>`
-                : `<button class="btn btn-gold full" style="font-size: 16px; padding: 14px;" data-action="join" data-id="${b.id}" type="button">JOIN NOW</button>`}
+                : `<button class="btn btn-gold full" style="font-size:15px; padding:13px;" data-action="join" data-id="${b.id}" type="button">JOIN NOW</button>`}
             </div>
           </div>
         `;
@@ -1237,11 +872,7 @@
 
     function escapeHtml(value = '') {
       return String(value).replace(/[&<>"']/g, (char) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[char]));
     }
 
@@ -1290,14 +921,13 @@
     function battleControls(b) {
       const meCreator = b.creatorPhone === phone;
       const meJoiner = b.joinerPhone === phone;
-      const meParticipant = meCreator || meJoiner;
-      if (!meParticipant) return '';
+      if (!meCreator && !meJoiner) return '';
 
       const roomCode = String(b.room_code || b.roomCode || '').trim();
       const roomLocked = Boolean(roomCode);
       let timerHtml = '';
       if (meJoiner && !roomCode) {
-        timerHtml = `<div class="small" style="color:var(--warn); text-align:center; padding:10px; background:rgba(255,179,74,0.05); border-radius:10px; margin-bottom:10px;">
+        timerHtml = `<div class="small" style="color:var(--warn); text-align:center; padding:10px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; margin-bottom:10px;">
           ⏳ Waiting for Room Code...<br>
           <span style="font-size:10px;">(Auto-cancel in 3:30 mins)</span>
         </div>`;
@@ -1306,7 +936,7 @@
       const roomInput = meCreator
         ? `<div class="row" style="margin-top:8px;">
             <input class="input" id="room-${escapeHtml(b.id)}" placeholder="Enter 8-digit Room Code" inputmode="numeric" maxlength="8" value="${escapeHtml(roomCode)}" ${roomLocked ? 'disabled' : ''} />
-            <button class="btn btn-gold" data-action="set-room" data-id="${escapeHtml(b.id)}" type="button" ${roomLocked ? 'disabled' : ''}>${roomLocked ? 'LOCKED' : 'SET'}</button>
+            <button class="btn btn-gold" data-action="set-room" data-id="${escapeHtml(b.id)}" type="button" ${roomLocked ? 'disabled' : ''} style="white-space:nowrap;">${roomLocked ? 'LOCKED' : 'SET'}</button>
           </div>
           ${roomLocked ? '<div class="small muted" style="margin-top:6px;">Room code locked. It can only be set once.</div>' : ''}`
         : (!roomCode ? '<div class="small muted" style="margin-top:8px;">Waiting for creator to set room code...</div>' : '');
@@ -1317,7 +947,7 @@
              <button class="btn-muted" data-action="copy-room" data-id="${escapeHtml(b.id)}" data-room-code="${escapeHtml(roomCode)}" type="button">COPY CODE</button>
              <button class="btn btn-win" data-action="join-ludo" data-id="${escapeHtml(b.id)}" data-room-code="${escapeHtml(roomCode)}" type="button">JOIN NOW</button>
            </div>
-           <div class="room-help">Join Now opens the supplied Ludo King room link.</div>`
+           <div class="room-help">Join Now opens the Ludo King room link.</div>`
         : '';
 
       const actionDisplay = roomCode ? 'flex' : 'none';
@@ -1325,10 +955,10 @@
         ${timerHtml}
         ${roomInput}
         ${roomDisplay}
-        <div class="row" style="margin-top:10px;display:${actionDisplay};flex-wrap:wrap;">
+        <div class="row" style="margin-top:10px; display:${actionDisplay}; flex-wrap:wrap;">
           <button class="btn btn-win full" data-action="i-win" data-id="${escapeHtml(b.id)}" type="button">I WIN</button>
           <button class="btn btn-danger full" data-action="i-lost" data-id="${escapeHtml(b.id)}" type="button">I LOST</button>
-          <button class="btn-muted full" style="border-color: #ffb34a; color: #ffb34a; margin-top: 5px;" data-action="i-cancel" data-id="${escapeHtml(b.id)}" type="button">I CANCEL / REPORT ADMIN</button>
+          <button class="btn-muted full" style="border-color:#f59e0b; color:#b45309; margin-top:4px;" data-action="i-cancel" data-id="${escapeHtml(b.id)}" type="button">I CANCEL / REPORT ADMIN</button>
         </div>
       `;
     }
@@ -1350,9 +980,9 @@
             <strong>Battle ₹${b.amount}</strong>
             <span class="status ${statusClass(b.status)}">${b.status.toUpperCase()}</span>
           </div>
-          <div class="small muted">Creator: ${maskPhone(b.creatorPhone)} • Joiner: ${maskPhone(b.joinerPhone)}</div>
+          <div class="small muted" style="margin-top:4px;">Creator: ${maskPhone(b.creatorPhone)} • Joiner: ${maskPhone(b.joinerPhone)}</div>
           <div class="win-highlight">Win: ${fmt(b.winAmount)}</div>
-          ${b.winnerPhone ? `<div class="small" style="margin-top:6px;color:var(--ok);">Winner: ${maskPhone(b.winnerPhone)}</div>` : ''}
+          ${b.winnerPhone ? `<div class="small" style="margin-top:6px;color:var(--ok);font-weight:700;">Winner: ${maskPhone(b.winnerPhone)}</div>` : ''}
           ${battleControls(b)}
         </div>
       `).join('');
@@ -1360,9 +990,9 @@
 
     function renderAllLiveBattles(data) {
       const container = document.getElementById('allLiveBattles');
-      const list = Object.values(data || {}).filter((b) => 
-        b?.status === 'playing' && 
-        b.creatorPhone !== phone && 
+      const list = Object.values(data || {}).filter((b) =>
+        b?.status === 'playing' &&
+        b.creatorPhone !== phone &&
         b.joinerPhone !== phone
       ).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
@@ -1378,7 +1008,7 @@
             <span class="status st-playing">LIVE PLAYING</span>
           </div>
           <div class="small muted" style="margin-top:5px;">
-            ${maskPhone(b.creatorPhone)} <span style="color:var(--accent-2)">VS</span> ${maskPhone(b.joinerPhone)}
+            ${maskPhone(b.creatorPhone)} <strong style="color:var(--accent);">VS</strong> ${maskPhone(b.joinerPhone)}
           </div>
           <div class="win-highlight" style="font-size:14px;">Prize: ${fmt(b.winAmount)}</div>
         </div>
@@ -1399,7 +1029,6 @@
     }
 
     createBattleBtn.addEventListener('click', createBattle);
-
     rulesBtn.addEventListener('click', () => showModal(rulesModal));
     overlay.addEventListener('click', () => {
       document.querySelectorAll('.modal.show').forEach((m) => m.classList.remove('show'));
@@ -1408,7 +1037,6 @@
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(document.getElementById(btn.dataset.closeModal)));
     });
-
     submitWinBtn.addEventListener('click', declareWinWithScreenshot);
 
     function setButtonLoading(button, label = 'Please wait') {
@@ -1416,13 +1044,11 @@
       const originalHtml = button.innerHTML;
       button.dataset.loading = 'true';
       button.disabled = true;
-      button.classList.add('is-loading');
       button.innerHTML = `<span class="btn-loading-content"><span class="btn-spinner" aria-hidden="true"></span><span>${label}</span></span>`;
       return () => {
         if (!button.isConnected) return;
         button.innerHTML = originalHtml;
         button.disabled = false;
-        button.classList.remove('is-loading');
         delete button.dataset.loading;
       };
     }
@@ -1510,7 +1136,6 @@
       syncBattlesRealtime();
     }
 
-    // --- DIRECT LOCALSTORAGE SESSION CHECK ---
     if (phone) {
       phone = formatIndianPhone(phone);
       localStorage.setItem('sr_ludo_phone', phone);
@@ -1527,25 +1152,20 @@
       const btn = event.target.closest('button[data-action="i-cancel"]');
       if (btn) {
         const modal = document.getElementById('cancelModal');
-        modal.classList.add('show'); 
-        document.getElementById('overlay').classList.add('show'); 
+        modal.classList.add('show');
+        overlay.classList.add('show');
         window.currentCancelId = btn.dataset.id;
       }
     });
 
     document.getElementById('sendCancelWhatsApp').addEventListener('click', () => {
       const reason = document.getElementById('cancelReason').value;
-      const tableId = window.currentCancelId || "N/A";
-      const adminNum = "+919630305903"; 
+      const tableId = window.currentCancelId || 'N/A';
+      const adminNum = '+919630305903';
       const text = `🚨 *MATCH CANCEL REPORT* 🚨%0A%0A*Table ID:* ${tableId}%0A*Player:* ${phone}%0A*Reason:* ${reason}`;
       window.open(`https://wa.me/${adminNum}?text=${text}`, '_blank');
       document.getElementById('cancelModal').classList.remove('show');
-      document.getElementById('overlay').classList.remove('show');
-    });
-
-    document.querySelector('[data-close-modal="cancelModal"]').addEventListener('click', () => {
-      document.getElementById('cancelModal').classList.remove('show');
-      document.getElementById('overlay').classList.remove('show');
+      overlay.classList.remove('show');
     });
 
     // --- AUTO CANCEL TIMER LOGIC ---
@@ -1554,8 +1174,7 @@
       Object.values(battlesCache).forEach(async (b) => {
         if (b.status === 'playing' && !(b.room_code || b.roomCode) && b.timerStart) {
           const diff = now - b.timerStart;
-          const timeLimit = 210000;
-          if (diff > timeLimit) {
+          if (diff > 210000) {
             if (phone === b.creatorPhone || phone === b.joinerPhone) {
               await autoCancelMatch(b.id);
             }
