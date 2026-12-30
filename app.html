@@ -28,9 +28,8 @@
     body {
       margin: 0; font-family: 'Inter', sans-serif;
       background: radial-gradient(1200px 500px at 50% -200px, #154b99 0%, var(--bg) 65%);
-      color: var(--text); min-height: 100vh; visibility: hidden; opacity: 0;
+      color: var(--text); min-height: 100vh;
     }
-    body.ready { visibility: visible; opacity: 1; transition: opacity 0.2s ease-in; }
     .hidden { display: none !important; }
     .app { max-width: 540px; margin: 0 auto; min-height: 100vh; position: relative; background: #f1f5f9; padding-bottom: 90px; }
     .sidebar { position: fixed; inset: 0 auto 0 0; width: 78%; max-width: 320px; background: #09172d; border-right: 1px solid var(--line); z-index: 150; transform: translateX(-100%); transition: transform 0.24s ease; padding: 16px; }
@@ -64,7 +63,7 @@
     .modal.show { display: block; }
     .record { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; background: rgba(255,255,255,0.05); }
     .bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: min(540px, 100%); background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 10px 0; z-index: 100; }
-    .nav-item { color: #64748b; text-align: center; font-size: 11px; text-decoration: none; }
+    .nav-item { color: #64748b; text-align: center; font-size: 11px; text-decoration: none; font-weight: 600; }
     .nav-item.active { color: var(--accent); }
     .terms-row { 
       display: flex; 
@@ -81,6 +80,89 @@
       cursor: pointer; 
     }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* New Year Offer Popup */
+    .ny-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 9, 19, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    .ny-popup-backdrop.show { display: flex; }
+    .ny-popup-card {
+      position: relative;
+      width: min(100%, 360px);
+      background: linear-gradient(155deg, #1e293b 0%, #0f49b3 100%);
+      border: 2px solid #ffd05a;
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      color: #ffffff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: nyPopIn 0.22s ease-out both;
+    }
+    .ny-close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .ny-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 208, 90, 0.18);
+      border: 1px solid rgba(255, 208, 90, 0.5);
+      color: #ffd05a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .ny-popup-card h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffd05a;
+    }
+    .ny-popup-card p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .ny-play-btn {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(130deg, #a86b00, #ffd05a);
+      color: #1f1711;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    @keyframes nyPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
   </style>
 </head>
 <body>
@@ -91,8 +173,8 @@
         <img src="logo.png" alt="Logo" class="main-logo">
         
         <div style="display: flex; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 20px;">
-          <button id="tabLogin" style="flex: 1; padding: 10px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; background: var(--accent); color: white;">Login</button>
-          <button id="tabSignup" style="flex: 1; padding: 10px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; background: transparent; color: var(--text-dark);">Register</button>
+          <button id="tabLogin" type="button" style="flex: 1; padding: 10px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; background: var(--accent); color: white;">Login</button>
+          <button id="tabSignup" type="button" style="flex: 1; padding: 10px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; background: transparent; color: var(--text-dark);">Register</button>
         </div>
 
         <p id="formTitle" style="color:var(--text-dark); margin-bottom: 10px; font-weight: 600;">Welcome Back!</p>
@@ -125,7 +207,7 @@
         
         <p id="phoneAuthStatus" role="status" style="font-size:12px;color:var(--text-dark);text-align:center;min-height:18px;font-weight:600;"></p>
         <div style="margin-top:12px;">
-          <button id="highlightSignupBtn" style="width:100%;padding:12px;background:linear-gradient(135deg,#ff9800,#ff5722);border:none;border-radius:12px;color:white;font-weight:800;cursor:pointer;">
+          <button id="highlightSignupBtn" type="button" style="width:100%;padding:12px;background:linear-gradient(135deg,#ff9800,#ff5722);border:none;border-radius:12px;color:white;font-weight:800;cursor:pointer;">
             🚀 NEW PLAYER? SIGN UP HERE
           </button>
         </div>
@@ -142,7 +224,7 @@
     <section id="dashboard" class="hidden">
       <header class="sticky-header">
         <div class="header-left">
-          <button id="menuBtn" class="hamburger">☰</button>
+          <button id="menuBtn" type="button" class="hamburger">☰</button>
           <img src="logo.png" alt="Logo" class="nav-logo">
         </div>
         <div class="wallets">
@@ -200,7 +282,7 @@
       </div>
 
       <nav class="bottom-nav">
-        <a href="#" class="nav-item active">🏠<br>Home</a>
+        <a href="app.html" class="nav-item active">🏠<br>Home</a>
         <a href="battles.html" class="nav-item">🎮<br>Battles</a>
         <a href="refer.html" class="nav-item">🎁<br>Refer</a>
         <a href="wallet.html" class="nav-item">💼<br>Wallet</a>
@@ -224,14 +306,214 @@
   <section id="historyModal" class="modal">
     <h4 id="modalTitle" style="margin-top:0;">History</h4>
     <div id="historyList"></div>
-    <button id="closeModalBtn" style="width:100%; padding:10px; margin-top:10px; background:var(--accent); border:none; border-radius:8px; color:white;">Close</button>
+    <button id="closeModalBtn" type="button" style="width:100%; padding:10px; margin-top:10px; background:var(--accent); border:none; border-radius:8px; color:white;">Close</button>
   </section>
 
+  <!-- New Year Special Offer Popup -->
+  <div id="nyPopupBackdrop" class="ny-popup-backdrop" role="dialog" aria-modal="true">
+    <div class="ny-popup-card">
+      <button id="nyCloseBtn" class="ny-close-btn" type="button" aria-label="Close popup">×</button>
+      <div class="ny-badge">🎉 Limited Time Offer</div>
+      <div style="font-size: 46px; margin-bottom: 6px;">🥳</div>
+      <h3>Flat 2% Fee Only!</h3>
+      <p>
+        New Year Special Offer!<br>
+        <strong>1 Jan se 15 Jan 2027</strong> tak sabhi battles par sirf <strong>2% platform fee</strong> lagega.
+      </p>
+      <button id="nyPlayBtn" class="ny-play-btn" type="button">PLAY NOW →</button>
+    </div>
+  </div>
+
+  <!-- 1. NORMAL SCRIPT: Saare UI buttons, New Year Popup, Phone.email Listener -->
+  <script>
+    function formatIndianPhone(raw) {
+      var digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length === 10) return '+91' + digits;
+      if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
+      return '+' + digits;
+    }
+
+    var loginScreen = document.getElementById('loginScreen');
+    var dashboard = document.getElementById('dashboard');
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('overlay');
+    var historyModal = document.getElementById('historyModal');
+    var tabLogin = document.getElementById('tabLogin');
+    var tabSignup = document.getElementById('tabSignup');
+    var referralWrapper = document.getElementById('referralWrapper');
+    var formTitle = document.getElementById('formTitle');
+    var termsCheck = document.getElementById('termsCheck');
+    var phoneAuthStatus = document.getElementById('phoneAuthStatus');
+
+    // Initial screen check
+    var savedPhone = localStorage.getItem('sr_ludo_phone');
+    if (savedPhone) {
+      loginScreen.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+    } else {
+      loginScreen.classList.remove('hidden');
+      dashboard.classList.add('hidden');
+    }
+
+    // URL referral auto-fill
+    try {
+      var urlParams = new URLSearchParams(window.location.search);
+      var rURL = urlParams.get('ref');
+      if (rURL) {
+        document.getElementById('referralCode').value = rURL;
+        localStorage.setItem('sr_ludo_pending_referral', rURL);
+      }
+    } catch (e) {}
+
+    // Login / Register Tabs
+    function switchMode(toLogin) {
+      if (toLogin) {
+        tabLogin.style.background = 'var(--accent)';
+        tabLogin.style.color = 'white';
+        tabSignup.style.background = 'transparent';
+        tabSignup.style.color = 'var(--text-dark)';
+        referralWrapper.classList.add('hidden');
+        formTitle.textContent = 'Welcome Back!';
+      } else {
+        tabSignup.style.background = 'var(--accent)';
+        tabSignup.style.color = 'white';
+        tabLogin.style.background = 'transparent';
+        tabLogin.style.color = 'var(--text-dark)';
+        referralWrapper.classList.remove('hidden');
+        formTitle.textContent = 'Create Your RTS Ludo Account';
+      }
+    }
+    tabLogin.addEventListener('click', function() { switchMode(true); });
+    tabSignup.addEventListener('click', function() { switchMode(false); });
+    document.getElementById('highlightSignupBtn').addEventListener('click', function() {
+      switchMode(false);
+      document.getElementById('phoneEmailLogin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Sidebar / Overlay / Modal Close
+    function toggleSidebar(show) {
+      sidebar.classList.toggle('open', show);
+      overlay.classList.toggle('show', show);
+    }
+    document.getElementById('menuBtn').addEventListener('click', function() { toggleSidebar(true); });
+    overlay.addEventListener('click', function() {
+      toggleSidebar(false);
+      historyModal.classList.remove('show');
+      overlay.classList.remove('show');
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', function() {
+      historyModal.classList.remove('show');
+      overlay.classList.remove('show');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.clear();
+      location.reload();
+    });
+
+    // Phone.email listener (10s timeout + CORS fallback)
+    window.phoneEmailListener = async function(userObj) {
+      if (!termsCheck.checked) {
+        alert('Please agree to Terms & Conditions first.');
+        return;
+      }
+
+      var userJsonUrl = userObj && userObj.user_json_url;
+      if (!userJsonUrl) {
+        phoneAuthStatus.style.color = 'red';
+        phoneAuthStatus.textContent = 'Verification URL nahi mila. Dobara try karein.';
+        return;
+      }
+
+      phoneAuthStatus.style.color = '#2563eb';
+      phoneAuthStatus.textContent = 'Verifying your mobile number...';
+
+      var controller = new AbortController();
+      var timeoutId = setTimeout(function() { controller.abort(); }, 10000);
+      try {
+        var data;
+        try {
+          var res = await fetch(userJsonUrl, { signal: controller.signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          data = await res.json();
+        } catch (directErr) {
+          var apiRes = await fetch('/api/verify-phone?url=' + encodeURIComponent(userJsonUrl), { signal: controller.signal });
+          if (!apiRes.ok) throw directErr;
+          data = await apiRes.json();
+        }
+        clearTimeout(timeoutId);
+
+        var rawPhone = data.user_phone_number || '';
+        var countryCode = data.user_country_code || '91';
+        if (!rawPhone) throw new Error('Phone number missing in response');
+
+        var fullPhone = formatIndianPhone('+' + String(countryCode).replace('+', '') + rawPhone);
+        var refCode = document.getElementById('referralCode').value.trim();
+        if (refCode) localStorage.setItem('sr_ludo_pending_referral', refCode);
+
+        localStorage.setItem('sr_ludo_phone', fullPhone);
+        phoneAuthStatus.style.color = '#15803d';
+        phoneAuthStatus.textContent = '✅ Verified (' + fullPhone + ')! Opening dashboard...';
+
+        setTimeout(function() {
+          location.reload();
+        }, 500);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        console.error('Phone.email fetch failed:', err);
+        phoneAuthStatus.style.color = 'red';
+        phoneAuthStatus.textContent = '❌ Error: ' + (err.name === 'AbortError' ? 'Network timeout' : err.message);
+      }
+    };
+
+    // New Year Offer Popup logic
+    (function() {
+      var nyBackdrop = document.getElementById('nyPopupBackdrop');
+      var nyCloseBtn = document.getElementById('nyCloseBtn');
+      var nyPlayBtn = document.getElementById('nyPlayBtn');
+
+      function closeNyPopup() { nyBackdrop.classList.remove('show'); }
+
+      nyCloseBtn.addEventListener('click', closeNyPopup);
+      nyBackdrop.addEventListener('click', function(e) {
+        if (e.target === nyBackdrop) closeNyPopup();
+      });
+      nyPlayBtn.addEventListener('click', function() {
+        closeNyPopup();
+        window.location.href = 'battles.html';
+      });
+
+      var isLoggedIn = Boolean(localStorage.getItem('sr_ludo_phone'));
+      var now = Date.now();
+      var offerEnd = new Date('2027-01-15T23:59:59+05:30').getTime();
+
+      if (isLoggedIn && now <= offerEnd && !sessionStorage.getItem('nyOfferPopupShown')) {
+        setTimeout(function() {
+          nyBackdrop.classList.add('show');
+          sessionStorage.setItem('nyOfferPopupShown', '1');
+        }, 400);
+      }
+    })();
+
+    // Android App Sync Bridge
+    function sendPhoneToAndroidApp() {
+      var phone = localStorage.getItem('sr_ludo_phone');
+      if (phone && window.Android && window.Android.syncUserPhone) {
+        window.Android.syncUserPhone(phone);
+      }
+    }
+    window.addEventListener('load', sendPhoneToAndroidApp);
+    setTimeout(sendPhoneToAndroidApp, 1000);
+    setTimeout(sendPhoneToAndroidApp, 2500);
+  </script>
+
+  <!-- 2. PHONE.EMAIL SCRIPT -->
   <script src="https://www.phone.email/sign_in_button_v1.js" async></script>
+
+  <!-- 3. FIREBASE DATA & HISTORY MODULE -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getDatabase, ref, get, set, update, onValue, query, limitToLast } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-    import { getAuth, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
@@ -245,30 +527,17 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const auth = getAuth(app);
 
-    const loginScreen = document.getElementById('loginScreen');
-    const dashboard = document.getElementById('dashboard');
     const cashAmount = document.getElementById('cashAmount');
     const winAmount = document.getElementById('winAmount');
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('overlay');
-    const historyModal = document.getElementById('historyModal');
     const historyList = document.getElementById('historyList');
-    const termsCheck = document.getElementById('termsCheck');
-    const phoneAuthStatus = document.getElementById('phoneAuthStatus');
+    const historyModal = document.getElementById('historyModal');
+    const overlay = document.getElementById('overlay');
+    const sidebar = document.getElementById('sidebar');
 
-    let currentPhone = localStorage.getItem('sr_ludo_phone');
+    const rawPhone = localStorage.getItem('sr_ludo_phone');
+    const currentPhone = rawPhone ? formatIndianPhone(rawPhone) : null;
 
-    // Helper: Ensure +91 format
-    function formatIndianPhone(raw) {
-      const digits = String(raw || '').replace(/\D/g, '');
-      if (digits.length === 10) return '+91' + digits;
-      if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
-      return '+' + digits;
-    }
-
-    // --- REFERRAL LOGIC ---
     const processReferral = async (newUserPhone, typedCode) => {
       if (!typedCode || typedCode === newUserPhone) return;
       try {
@@ -286,7 +555,6 @@
       try {
         const userSnap = await get(userRef);
         const pendingRef = localStorage.getItem('sr_ludo_pending_referral');
-
         if (!userSnap.exists()) {
           await set(userRef, { phone, balance: 0, win_balance: 0, kyc_status: 'pending', time: Date.now() });
           if (pendingRef) {
@@ -308,166 +576,28 @@
       });
     };
 
-    function showDashboard(phone) {
-      currentPhone = phone;
-      localStorage.setItem('sr_ludo_phone', phone);
-      loginScreen.classList.add('hidden');
-      dashboard.classList.remove('hidden');
-      createUserIfMissing(phone);
-      if (window.Android && window.Android.syncUserPhone) {
-        window.Android.syncUserPhone(phone);
-      }
-      document.body.classList.add('ready');
-    }
-
-    // --- TABS ---
-    const tabLogin = document.getElementById('tabLogin');
-    const tabSignup = document.getElementById('tabSignup');
-    const referralWrapper = document.getElementById('referralWrapper');
-    const formTitle = document.getElementById('formTitle');
-    let isLoginMode = true;
-
-    function switchMode(toLogin) {
-      isLoginMode = toLogin;
-      if (isLoginMode) {
-        tabLogin.style.background = 'var(--accent)';
-        tabLogin.style.color = 'white';
-        tabSignup.style.background = 'transparent';
-        tabSignup.style.color = 'var(--text-dark)';
-        referralWrapper.classList.add('hidden');
-        formTitle.textContent = 'Welcome Back!';
-      } else {
-        tabSignup.style.background = 'var(--accent)';
-        tabSignup.style.color = 'white';
-        tabLogin.style.background = 'transparent';
-        tabLogin.style.color = 'var(--text-dark)';
-        referralWrapper.classList.remove('hidden');
-        formTitle.textContent = 'Create Your SR Ludo Account';
-      }
-    }
-    tabLogin.onclick = () => switchMode(true);
-    tabSignup.onclick = () => switchMode(false);
-    document.getElementById('highlightSignupBtn').onclick = () => {
-      switchMode(false);
-      document.getElementById('phoneEmailLogin').scrollIntoView({behavior:'smooth', block:'center'});
-    };
-
-    // --- PHONE.EMAIL VERIFIED LOGIN (With 10s Timeout & CORS Fallback) ---
-    async function fetchPhoneData(userJsonUrl) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
-      try {
-        // Pehle direct try karein
-        const res = await fetch(userJsonUrl, { signal: controller.signal });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return await res.json();
-      } catch (directErr) {
-        // Agar CORS ya browser block kare toh Vercel API endpoint (/api/verify-phone) se try karein
-        const apiRes = await fetch('/api/verify-phone?url=' + encodeURIComponent(userJsonUrl), { signal: controller.signal });
-        if (!apiRes.ok) throw directErr;
-        return await apiRes.json();
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    }
-
-    window.phoneEmailListener = async function(userObj) {
-      if (!termsCheck.checked) {
-        alert('Please agree to Terms & Conditions first.');
-        return;
-      }
-
-      const userJsonUrl = userObj && userObj.user_json_url;
-      if (!userJsonUrl) {
-        phoneAuthStatus.style.color = 'red';
-        phoneAuthStatus.textContent = 'Verification URL nahi mila. Dobara try karein.';
-        return;
-      }
-
-      phoneAuthStatus.style.color = '#2563eb';
-      phoneAuthStatus.textContent = 'Verifying your mobile number...';
-
-      try {
-        const data = await fetchPhoneData(userJsonUrl);
-        const rawPhone = data.user_phone_number || '';
-        const countryCode = data.user_country_code || '91';
-        if (!rawPhone) throw new Error('Phone number missing in response');
-
-        const fullPhone = formatIndianPhone('+' + String(countryCode).replace('+', '') + rawPhone);
-
-        const refCode = document.getElementById('referralCode').value.trim();
-        if (refCode) localStorage.setItem('sr_ludo_pending_referral', refCode);
-
-        phoneAuthStatus.style.color = '#15803d';
-        phoneAuthStatus.textContent = `✅ Verified (${fullPhone})! Opening dashboard...`;
-
-        setTimeout(() => {
-          showDashboard(fullPhone);
-        }, 500);
-      } catch (err) {
-        console.error('Phone.email fetch failed:', err);
-        phoneAuthStatus.style.color = 'red';
-        phoneAuthStatus.textContent = '❌ Error: ' + (err.name === 'AbortError' ? 'Network timeout' : err.message);
-      }
-    };
-
-    // --- INITIAL SESSION CHECK ---
-    const urlParams = new URLSearchParams(window.location.search);
-    const rURL = urlParams.get('ref');
-    if (rURL) {
-      document.getElementById('referralCode').value = rURL;
-      localStorage.setItem('sr_ludo_pending_referral', rURL);
-    }
-
     if (currentPhone) {
-      showDashboard(formatIndianPhone(currentPhone));
-    } else {
-      loginScreen.classList.remove('hidden');
-      dashboard.classList.add('hidden');
-      document.body.classList.add('ready');
+      createUserIfMissing(currentPhone);
     }
 
-    // --- UI HELPERS ---
-    const toggleSidebar = (show) => { sidebar.classList.toggle('open', show); overlay.classList.toggle('show', show); };
-    document.getElementById('menuBtn').onclick = () => toggleSidebar(true);
-    overlay.onclick = () => { toggleSidebar(false); historyModal.classList.remove('show'); overlay.classList.remove('show'); };
-    document.getElementById('logoutBtn').onclick = async () => {
-      try { await signOut(auth); } catch(_) {}
-      localStorage.clear();
-      location.reload();
-    };
-    
-    document.getElementById('closeModalBtn').onclick = () => { historyModal.classList.remove('show'); overlay.classList.remove('show'); };
     document.querySelectorAll('.history-link').forEach(link => {
-      link.onclick = (e) => { e.preventDefault(); showHistory(link.dataset.type); toggleSidebar(false); };
+      link.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (!currentPhone) return;
+        const type = link.dataset.type;
+        document.getElementById('modalTitle').textContent = type.replace('_', ' ').toUpperCase();
+        historyList.innerHTML = 'Loading...';
+        historyModal.classList.add('show');
+        overlay.classList.add('show');
+        sidebar.classList.remove('open');
+        const snap = await get(query(ref(db, `${type}/${currentPhone}`), limitToLast(15)));
+        const list = snap.val();
+        if (!list) { historyList.innerHTML = 'No records.'; return; }
+        historyList.innerHTML = Object.entries(list).reverse().map(([id, item]) =>
+          `<div class="record">ID: #${id.slice(-6)}<br>Amount: ₹${item.amount || item.entry_fee || 0}<br>Status: ${item.status || 'Success'}</div>`
+        ).join('');
+      });
     });
-
-    const showHistory = async (type) => {
-      if (!currentPhone) return;
-      document.getElementById('modalTitle').textContent = type.replace('_', ' ').toUpperCase();
-      historyList.innerHTML = 'Loading...';
-      historyModal.classList.add('show');
-      overlay.classList.add('show');
-      const snap = await get(query(ref(db, `${type}/${currentPhone}`), limitToLast(15)));
-      const list = snap.val();
-      if (!list) { historyList.innerHTML = 'No records.'; return; }
-      historyList.innerHTML = Object.entries(list).reverse().map(([id, item]) => 
-        `<div class="record">ID: #${id.slice(-6)}<br>Amount: ₹${item.amount || item.entry_fee || 0}<br>Status: ${item.status || 'Success'}</div>`
-      ).join('');
-    };
-  </script>
-
-  <!-- Clean, Single Android App Sync Bridge -->
-  <script>
-    function sendPhoneToAndroidApp() {
-      var phone = localStorage.getItem('sr_ludo_phone');
-      if (phone && window.Android && window.Android.syncUserPhone) {
-        window.Android.syncUserPhone(phone);
-      }
-    }
-    window.addEventListener('load', sendPhoneToAndroidApp);
-    setTimeout(sendPhoneToAndroidApp, 1000);
-    setTimeout(sendPhoneToAndroidApp, 2500);
   </script>
 </body>
 </html>
