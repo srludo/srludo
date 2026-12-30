@@ -1,212 +1,425 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/png" href="classic2.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RTS | Refer & Earn</title>
+  <title>RTS LUDO | Refer & Earn</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #040913; --card: #0d1b33; --card-2: #102340; --text: #e8efff;
-      --muted: #9fb0d1; --line: rgba(255, 255, 255, 0.08); --accent: #2f7bff;
-      --gold-1: #a86b00; --gold-2: #ffd05a; --ok: #38d17f;
+      --bg: #040913;
+      --app-bg: #f1f5f9;
+      --header: #1e293b;
+      --card: #ffffff;
+      --text-dark: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2f7bff;
+      --ok: #15803d;
+      --warn: #b45309;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: 'Inter', sans-serif;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
       background: radial-gradient(1200px 500px at 50% -200px, #154b99 0%, var(--bg) 65%);
-      color: var(--text); min-height: 100vh;
-      display: none; /* Auth check hone tak hide rakhenge */
+      color: var(--text-dark);
+      min-height: 100vh;
     }
-    .app { max-width: 540px; margin: 0 auto; padding-bottom: 40px; }
-    .header { padding: 20px; display: flex; align-items: center; gap: 15px; background: rgba(0,0,0,0.2); }
-    .back-btn { text-decoration: none; color: white; font-size: 20px; border: 1px solid var(--line); padding: 5px 12px; border-radius: 10px; }
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--app-bg);
+      padding-bottom: 90px;
+      position: relative;
+    }
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--header);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+    }
+    .nav-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .wallet-btn {
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: linear-gradient(130deg, #0f49b3, #2a89ff);
+    }
+    .content {
+      padding: 15px;
+      display: grid;
+      gap: 14px;
+    }
+    .kyc-notice {
+      padding: 12px 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 600;
+    }
     .hero-card {
-      margin: 20px; padding: 30px 20px; text-align: center;
-      background: linear-gradient(160deg, var(--card), var(--card-2));
-      border: 1px solid var(--line); border-radius: 24px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      padding: 26px 18px;
+      text-align: center;
+      background: linear-gradient(135deg, #1e293b, #0f49b3);
+      color: #ffffff;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
     }
-    .hero-card h2 { margin: 10px 0; color: var(--gold-2); font-size: 28px; }
-    .hero-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px; }
+    .hero-card h2 {
+      margin: 10px 0 8px;
+      color: #ffd05a;
+      font-size: 25px;
+      font-weight: 800;
+    }
+    .hero-card p {
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
     .stat-box {
-      background: rgba(255,255,255,0.03); border: 1px solid var(--line);
-      padding: 15px; border-radius: 16px; text-align: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 16px 12px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: var(--shadow);
     }
-    .stat-box strong { display: block; font-size: 20px; color: var(--ok); margin-top: 5px; }
-    .share-section { margin: 25px 20px; text-align: center; }
+    .stat-box span {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ok);
+      margin-top: 6px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h4 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
     .refer-link-box {
-      background: #08162c; border: 1px dashed var(--accent);
-      padding: 15px; border-radius: 12px; margin-bottom: 15px;
-      font-weight: 600; font-size: 14px; word-break: break-all;
-      color: var(--gold-2); min-height: 50px;
+      background: #f8fafc;
+      border: 1.5px dashed var(--accent);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      word-break: break-all;
+      color: #0f49b3;
+      text-align: center;
+      min-height: 48px;
     }
     .btn {
-      width: 100%; padding: 16px; border-radius: 14px; border: 0;
-      font-weight: 800; font-size: 16px; cursor: pointer; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 0;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #ffffff;
     }
-    .btn-whatsapp { background: #25D366; color: white; }
-    .btn-copy { background: var(--accent); color: white; }
-    .rules { margin: 20px; padding: 20px; background: rgba(255,255,255,0.02); border-radius: 16px; }
-    .rules h4 { margin-top: 0; color: var(--gold-2); }
-    .rules li { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .kyc-notice {
-      margin: 20px; padding: 12px 15px;
-      background: rgba(255, 61, 77, 0.1); border-left: 4px solid var(--accent);
-      border-radius: 8px; display: flex; align-items: center; gap: 10px;
+    .btn:last-child { margin-bottom: 0; }
+    .btn-whatsapp { background: linear-gradient(110deg, #0e9245, #25d366); }
+    .btn-copy { background: var(--accent); }
+    .rules ul {
+      margin: 0;
+      padding-left: 18px;
     }
-    .kyc-notice span { font-size: 13px; font-weight: 600; color: #ff9da5; }
+    .rules li {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.6;
+      margin-bottom: 6px;
+    }
+    .activity-row {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .activity-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: min(540px, 100%);
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 10px 0;
+      z-index: 100;
+    }
+    .nav-item {
+      color: #64748b;
+      text-align: center;
+      font-size: 11px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-item.active {
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
-
   <div class="app">
-    <div class="kyc-notice">
-      <div style="font-size: 18px;">⚠️</div>
-      <span>Refer And Earn Ke Liye Aapko KYC Karna Jaruri Hai</span>
-    </div>
-    <div class="header">
-      <a href="app.html" class="back-btn">←</a>
-      <h3 style="margin:0;">Refer & Earn</h3>
-    </div>
+    <header class="sticky-header">
+      <div class="header-left">
+        <a href="app.html" class="back-btn">←</a>
+        <div class="nav-title">Refer & Earn</div>
+      </div>
+      <a class="wallet-btn" href="wallet.html">💼 Wallet</a>
+    </header>
 
-    <div class="hero-card">
-      <div style="font-size: 50px;">🎁</div>
-      <h2>Refer Your Friends</h2>
-      <p>Invite your friends to RTS and get <strong>2% Lifetime Commission</strong> on every game they win!</p>
-    </div>
+    <main class="content">
+      <div class="kyc-notice">
+        <span style="font-size:18px;">⚠️</span>
+        <span>Refer & Earn ke liye aapka KYC verify hona jaruri hai.</span>
+      </div>
 
-    <div class="stats-grid">
-      <div class="stat-box">Friends Joined<strong id="totalReferrals">0</strong></div>
-      <div class="stat-box">Total Earned<strong id="totalEarnings">₹0</strong></div>
-    </div>
+      <section class="hero-card">
+        <div style="font-size:44px;">🎁</div>
+        <h2>Refer Your Friends</h2>
+        <p>Apne doston ko RTS Ludo par invite karein aur unke har winning match par <strong>Lifetime Commission</strong> kamayein!</p>
+      </section>
 
-    <div class="rules" style="margin-top:20px;">
-      <h4>Your Referral Activity</h4>
-      <div id="referralActivity" style="font-size:13px;color:var(--muted);">Loading referral activity...</div>
-    </div>
+      <section class="stats-grid">
+        <div class="stat-box">
+          <span>Friends Joined</span>
+          <strong id="totalReferrals">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Total Earned</span>
+          <strong id="totalEarnings">₹0</strong>
+        </div>
+      </section>
 
-    <div class="share-section">
-      <p style="color:var(--muted); font-size: 12px;">Your Personal Referral Link</p>
-      <div class="refer-link-box" id="referLink">Loading link...</div>
-      
-      <button class="btn btn-whatsapp" id="whatsappBtn">Share on WhatsApp</button>
-      <button class="btn btn-copy" id="copyBtn">Copy Link</button>
-    </div>
+      <section class="card">
+        <h4>Your Personal Referral Link</h4>
+        <div class="refer-link-box" id="referLink">Loading link...</div>
+        <button class="btn btn-whatsapp" id="whatsappBtn" type="button">Share on WhatsApp</button>
+        <button class="btn btn-copy" id="copyBtn" type="button">Copy Link</button>
+      </section>
 
-    <div class="rules">
-      <h4>How it works?</h4>
-      <ul style="padding-left: 20px;">
-        <li>Share your unique link with friends.</li>
-        <li>When they join via link, they are automatically linked to you.</li>
-        <li>Earn 2% of their winning amount every time they win a battle.</li>
-        <li>Commission is credited to your Referral Wallet. Transfer it to your Cash Wallet from the Wallet page.</li>
-      </ul>
-    </div>
+      <section class="card">
+        <h4>Your Referral Activity</h4>
+        <div id="referralActivity" style="font-size:13px; color:var(--muted);">Loading referral activity...</div>
+      </section>
+
+      <section class="card rules">
+        <h4>How it works?</h4>
+        <ul>
+          <li>Share your unique link with friends.</li>
+          <li>When they join via link, they are automatically linked to you.</li>
+          <li>Earn commission every time they win a battle as per platform rules.</li>
+          <li>Commission is credited to your Referral Wallet. Transfer it to your Cash Wallet from the Wallet page.</li>
+        </ul>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="app.html" class="nav-item">🏠<br>Home</a>
+      <a href="battles.html" class="nav-item">🎮<br>Battles</a>
+      <a href="refer.html" class="nav-item active">🎁<br>Refer</a>
+      <a href="wallet.html" class="nav-item">💼<br>Wallet</a>
+      <a href="profile.html" class="nav-item">👤<br>Profile</a>
+    </nav>
   </div>
 
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getDatabase, ref, onValue, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+  <script>
+    (function() {
+      var DB_URL = 'https://sr-ludo-4440b-default-rtdb.firebaseio.com';
 
-    const firebaseConfig = {
-      apiKey: 'AIzaSyAx0fr47IsOtBxakcBj1ndwDYle_XlaE-Y',
-      authDomain: 'sr-ludo-4440b.firebaseapp.com',
-      databaseURL: 'https://sr-ludo-4440b-default-rtdb.firebaseio.com',
-      projectId: 'sr-ludo-4440b',
-      storageBucket: 'sr-ludo-4440b.firebasestorage.app',
-      messagingSenderId: '1080387235822',
-      appId: '1:1080387235822:web:77faea231641837950e8ff'
-    };
+      function formatIndianPhone(raw) {
+        var digits = String(raw || '').replace(/\D/g, '');
+        if (digits.length === 10) return '+91' + digits;
+        if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
+        return '+' + digits;
+      }
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+      var rawPhone = localStorage.getItem('sr_ludo_phone');
+      if (!rawPhone) {
+        window.location.href = 'app.html';
+        return;
+      }
 
-    function formatIndianPhone(raw) {
-      const digits = String(raw || '').replace(/\D/g, '');
-      if (digits.length === 10) return '+91' + digits;
-      if (digits.length > 10 && String(raw).startsWith('+')) return '+' + digits;
-      return '+' + digits;
-    }
+      var phone = formatIndianPhone(rawPhone);
+      localStorage.setItem('sr_ludo_phone', phone);
+      var encPhone = encodeURIComponent(phone);
 
-    // --- DIRECT LOCALSTORAGE SESSION CHECK ---
-    const savedPhone = localStorage.getItem('sr_ludo_phone');
-    if (savedPhone) {
-      const finalPhone = formatIndianPhone(savedPhone);
-      localStorage.setItem('sr_ludo_phone', finalPhone);
-      document.body.style.display = "block"; // Show page after auth
-      startReferralSystem(finalPhone);
-    } else {
-      window.location.href = 'app.html';
-    }
+      var referralCode = phone.replace(/\D/g, '').slice(-6) || '000000';
+      var loc = window.location;
+      var path = loc.pathname.substring(0, loc.pathname.lastIndexOf('/'));
+      var myReferLink = loc.origin + path + '/app.html?ref=' + referralCode;
 
-    function startReferralSystem(phone) {
-      const referralCode = phone.replace(/\D/g, '').slice(-6) || '000000';
-      // Ensure this user's six-digit code is registered before friends use the link.
-      runTransaction(ref(db, `referral_codes/${referralCode}`), (current) => current || { phone, createdAt: Date.now() })
-        .catch((err) => console.error('Referral code registration error:', err));
-      
-      // ✅ 404 Fix: Automatic URL generation
-      const loc = window.location;
-      const path = loc.pathname.substring(0, loc.pathname.lastIndexOf('/'));
-      const myReferLink = loc.origin + path + "/app.html?ref=" + referralCode;
-      
-      document.getElementById('referLink').innerText = myReferLink;
+      document.getElementById('referLink').textContent = myReferLink;
 
-      onValue(ref(db, `users/${phone}`), (snap) => {
-        const data = snap.val() || {};
-        document.getElementById('totalEarnings').innerText = "₹" + (data.referral_earnings_total || 0);
-      });
+      var referralFriends = {};
+      var referralPayouts = {};
 
-      onValue(ref(db, `referrals/${phone}`), (snap) => {
-        const refs = snap.val() || {};
-        document.getElementById('totalReferrals').innerText = Object.keys(refs).length;
-        renderReferralActivity(refs);
-      });
-
-      onValue(ref(db, `referral_payouts/${phone}`), (snap) => {
-        const payouts = snap.val() || {};
-        renderReferralActivity(null, payouts);
-      });
-
-      let referralFriends = {};
-      let referralPayouts = {};
-      function renderReferralActivity(friends, payouts) {
-        if (friends !== null && friends !== undefined) referralFriends = friends;
-        if (payouts !== null && payouts !== undefined) referralPayouts = payouts;
-        const perFriend = {};
-        Object.values(referralPayouts).forEach((p) => {
+      function renderReferralActivity() {
+        var perFriend = {};
+        Object.values(referralPayouts || {}).forEach(function(p) {
           if (!p || !p.fromPlayer) return;
-          const key = p.fromPlayer;
+          var key = p.fromPlayer;
           if (!perFriend[key]) perFriend[key] = { earned: 0, wins: 0, latest: 0 };
           perFriend[key].earned += Number(p.commissionAmount || 0);
           perFriend[key].wins += 1;
           perFriend[key].latest = Math.max(perFriend[key].latest, Number(p.time || 0));
         });
-        const rows = Object.entries(referralFriends).map(([key, friend]) => {
-          const fullPhone = String(friend?.phone || key);
-          const digits = fullPhone.replace(/\D/g, '');
-          const masked = digits.length >= 4 ? '******' + digits.slice(-4) : 'Referred player';
-          const stats = perFriend[fullPhone] || perFriend[key] || { earned: 0, wins: 0, latest: 0 };
-          return `<div style="padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;"><div><strong style="color:var(--text);">${masked}</strong><div style="font-size:11px;margin-top:4px;">Joined ${friend?.joinedAt ? new Date(friend.joinedAt).toLocaleDateString('en-IN') : '—'} · ${stats.wins} credited win(s)</div></div><strong style="color:var(--ok);white-space:nowrap;">₹${stats.earned}</strong></div>`;
+
+        var rows = Object.entries(referralFriends || {}).map(function(entry) {
+          var key = entry[0];
+          var friend = entry[1];
+          var fullPhone = String((friend && friend.phone) || key);
+          var digits = fullPhone.replace(/\D/g, '');
+          var masked = digits.length >= 4 ? '******' + digits.slice(-4) : 'Referred player';
+          var stats = perFriend[fullPhone] || perFriend[key] || { earned: 0, wins: 0, latest: 0 };
+          var joined = friend && friend.joinedAt ? new Date(friend.joinedAt).toLocaleDateString('en-IN') : '—';
+          return '<div class="activity-row">' +
+            '<div>' +
+            '<strong style="color:var(--text-dark);">' + masked + '</strong>' +
+            '<div style="font-size:11px; color:var(--muted); margin-top:3px;">Joined ' + joined + ' · ' + stats.wins + ' credited win(s)</div>' +
+            '</div>' +
+            '<strong style="color:var(--ok); white-space:nowrap;">₹' + stats.earned + '</strong>' +
+            '</div>';
         });
-        const el = document.getElementById('referralActivity');
-        if (el) el.innerHTML = rows.length ? rows.join('') : 'No referred players yet. Share your referral link to get started.';
+
+        var el = document.getElementById('referralActivity');
+        el.innerHTML = rows.length
+          ? rows.join('')
+          : 'No referred players yet. Share your referral link to get started.';
       }
 
-      document.getElementById('whatsappBtn').onclick = () => {
-        const msg = "*RTS LUDO* 🏆\n\nJoin using my referral link. I can earn commission on eligible wins as per platform rules.\n\nJoin here: " + myReferLink;
-        window.open("https://wa.me/?text=" + encodeURIComponent(msg), '_blank');
-      };
+      async function registerReferralCode() {
+        try {
+          var res = await fetch(DB_URL + '/referral_codes/' + encodeURIComponent(referralCode) + '.json');
+          var existing = await res.json();
+          if (!existing) {
+            await fetch(DB_URL + '/referral_codes/' + encodeURIComponent(referralCode) + '.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ phone: phone, owner: phone, createdAt: Date.now() })
+            });
+          }
+        } catch (e) {
+          console.error('Referral code register error:', e);
+        }
+      }
 
-      document.getElementById('copyBtn').onclick = () => {
-        navigator.clipboard.writeText(myReferLink).then(() => alert('Referral link copy ho gaya!'));
-      };
-    }
+      async function loadData() {
+        try {
+          var userRes = await fetch(DB_URL + '/users/' + encPhone + '.json');
+          var userData = (await userRes.json()) || {};
+          document.getElementById('totalEarnings').textContent = '₹' + Number(userData.referral_earnings_total || 0);
+        } catch (e) {}
+
+        try {
+          var refsRes = await fetch(DB_URL + '/referrals/' + encPhone + '.json');
+          referralFriends = (await refsRes.json()) || {};
+          document.getElementById('totalReferrals').textContent = Object.keys(referralFriends).length;
+        } catch (e) {}
+
+        try {
+          var payoutsRes = await fetch(DB_URL + '/referral_payouts/' + encPhone + '.json');
+          referralPayouts = (await payoutsRes.json()) || {};
+        } catch (e) {}
+
+        renderReferralActivity();
+      }
+
+      document.getElementById('whatsappBtn').addEventListener('click', function() {
+        var msg = '*RTS LUDO* 🏆\n\nJoin using my referral link. I can earn commission on eligible wins as per platform rules.\n\nJoin here: ' + myReferLink;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', function() {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(myReferLink).then(function() {
+            alert('✅ Referral link copy ho gaya!');
+          }).catch(function() {
+            window.prompt('Copy this referral link:', myReferLink);
+          });
+        } else {
+          window.prompt('Copy this referral link:', myReferLink);
+        }
+      });
+
+      registerReferralCode();
+      loadData();
+    })();
   </script>
 </body>
 </html>
