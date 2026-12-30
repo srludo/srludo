@@ -1,150 +1,421 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+  <link rel="icon" type="image/png" href="classic2.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f4f7fc" />
+  <meta name="theme-color" content="#1e293b" />
   <meta name="description" content="RTS Ludo Battle Arena — ludo battles, rooms aur gameplay ke liye RTS Ludo par aage badhein." />
-  <title>RTS Ludo | Battle Arena</title>
+  <title>RTS LUDO | Battle Arena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      color-scheme: light;
-      --bg: #f4f7fc;
+      --bg: #040913;
+      --app-bg: #f1f5f9;
+      --header: #1e293b;
       --card: #ffffff;
-      --card-2: #f8faff;
-      --text: #17243b;
+      --text-dark: #1e293b;
       --muted: #64748b;
-      --line: #dce5f1;
-      --accent: #2563eb;
-      --accent-2: #3b82f6;
-      --gold-1: #dbeafe;
-      --gold-2: #bfdbfe;
-      --ok: #15803d;
-      --shadow: 0 10px 30px rgba(27, 50, 83, .07);
+      --line: #e2e8f0;
+      --accent: #2f7bff;
+      --accent-dark: #0f49b3;
+      --gold: #ffd05a;
+      --ok: #16a34a;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
     * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--bg); scroll-behavior: smooth; }
+    html { min-height: 100%; scroll-behavior: smooth; }
     body {
-      margin: 0; min-height: 100vh; overflow-x: hidden;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      color: var(--text); background: linear-gradient(180deg, #edf4ff 0, #f7f9fd 280px, var(--bg) 100%);
-      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-      animation: pageFadeIn .24s ease-out both;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text-dark);
+      background: radial-gradient(1200px 500px at 50% -200px, #154b99 0%, var(--bg) 65%);
+      -webkit-font-smoothing: antialiased;
     }
     a { -webkit-tap-highlight-color: transparent; }
-    .page { width: min(100%, 760px); min-height: 100vh; margin: 0 auto; background: rgba(255,255,255,.38); border-left: 1px solid #e6edf7; border-right: 1px solid #e6edf7; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; background:rgba(255,255,255,.92); border-bottom:1px solid var(--line); box-shadow:0 4px 18px rgba(28,55,96,.045); backdrop-filter:blur(14px); }
-    .brand { display:flex; align-items:center; gap:10px; min-width:0; color:var(--text); text-decoration:none; font-weight:800; letter-spacing:-.03em; }
-    .brand-mark { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 5px 12px rgba(37,99,235,.2); font-size:19px; }
-    .brand-name { font-size:15px; white-space:nowrap; }
-    .top-badge { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #dce5f1; border-radius:999px; color:#52647d; background:#fff; font-size:11px; font-weight:700; white-space:nowrap; }
-    .online-dot { width:7px; height:7px; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.12); }
-    .hero { position:relative; text-align:center; padding:46px 22px 28px; overflow:hidden; }
-    .hero::before { content:""; position:absolute; z-index:0; width:280px; height:280px; top:-145px; left:50%; transform:translateX(-50%); background:rgba(59,130,246,.12); filter:blur(8px); border-radius:50%; pointer-events:none; }
-    .hero > * { position:relative; z-index:1; }
-    .logo-wrap { position:relative; display:inline-grid; place-items:center; margin:0 auto 20px; }
-    .logo-frame { display:grid; place-items:center; width:108px; height:108px; border-radius:28px; background:linear-gradient(145deg,#fff,#eaf2ff); border:1px solid #d7e5fb; box-shadow:0 12px 30px rgba(37,99,235,.13), inset 0 1px 0 #fff; animation:float 4s ease-in-out infinite; overflow:hidden; }
-    .main-logo { width:100%; height:100%; object-fit:contain; padding:8px; }
-    .logo-fallback { display:none; color:#2563eb; font-size:38px; font-weight:800; }
-    .premium-tag { position:absolute; top:-7px; right:-28px; padding:5px 9px; border-radius:999px; color:#1d4ed8; background:linear-gradient(135deg,#dbeafe,#bfdbfe); border:1px solid #bfdbfe; font-size:9px; font-weight:800; letter-spacing:.07em; }
-    .eyebrow { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border-radius:999px; border:1px solid #dbeafe; color:#1d4ed8; background:#eff6ff; font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
-    h1 { max-width:620px; margin:17px auto 13px; color:#17243b; font-size:clamp(29px,6vw,43px); line-height:1.13; font-weight:800; letter-spacing:-.055em; }
-    h1 span { color:#2563eb; }
-    .hero-p { max-width:490px; margin:0 auto 25px; color:var(--muted); font-size:14px; line-height:1.8; }
-    .cta-row { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:13px 22px; border:1px solid transparent; border-radius:13px; text-decoration:none; font:800 14px/1.2 'Plus Jakarta Sans',sans-serif; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, background .16s ease; -webkit-tap-highlight-color:transparent; }
-    .btn-primary { color:#fff; background:linear-gradient(135deg,#2563eb,#3b82f6); box-shadow:0 6px 16px rgba(37,99,235,.2); }
-    .btn-primary:hover { background:linear-gradient(135deg,#1d4ed8,#2563eb); box-shadow:0 9px 20px rgba(37,99,235,.23); }
-    .btn-secondary { color:#334761; background:#fff; border-color:#d7e1ef; box-shadow:0 2px 6px rgba(30,64,120,.04); }
-    .btn-secondary:hover { background:#f1f6ff; }
-    .btn:active { transform:scale(.975); }
-    .trust-note { display:flex; justify-content:center; flex-wrap:wrap; gap:9px 16px; margin-top:20px; color:#64748b; font-size:11px; font-weight:600; }
-    .trust-note span { display:inline-flex; align-items:center; gap:5px; }
-    .content { padding:0 18px 26px; }
-    .section-heading { text-align:center; margin:16px 0 18px; }
-    .section-heading h2 { margin:0 0 7px; color:#17243b; font-size:22px; letter-spacing:-.04em; }
-    .section-heading p { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
-    .features { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:590px; margin:0 auto 28px; }
-    .f-card { min-width:0; padding:17px 14px; border:1px solid #e0e8f3; border-radius:16px; background:linear-gradient(160deg,#fff,#f8faff); box-shadow:0 5px 18px rgba(27,50,83,.045); text-align:left; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
-    .f-card:hover { transform:translateY(-2px); border-color:#c8d8ef; box-shadow:0 8px 24px rgba(27,50,83,.075); }
-    .f-icon { display:grid; place-items:center; width:40px; height:40px; margin-bottom:13px; border:1px solid #dbeafe; border-radius:12px; background:#eff6ff; font-size:21px; }
-    .f-card h3 { margin:0 0 6px; color:#203451; font-size:13px; font-weight:800; letter-spacing:-.02em; }
-    .f-card p { margin:0; color:#64748b; font-size:11px; line-height:1.65; }
-    .how-card { max-width:590px; margin:0 auto 28px; padding:18px; border:1px solid #e0e8f3; border-radius:17px; background:#fff; box-shadow:0 5px 18px rgba(27,50,83,.045); text-align:left; }
-    .step { display:flex; gap:12px; align-items:flex-start; padding:11px 0; }
-    .step + .step { border-top:1px solid #edf1f7; }
-    .step-num { flex:0 0 30px; display:grid; place-items:center; width:30px; height:30px; border-radius:10px; color:#1d4ed8; background:#eff6ff; border:1px solid #dbeafe; font-size:12px; font-weight:800; }
-    .step strong { display:block; margin:1px 0 4px; color:#203451; font-size:13px; }
-    .step p { margin:0; color:#64748b; font-size:11px; line-height:1.6; }
-    .bottom-cta { margin:0 auto 25px; padding:22px 16px; max-width:590px; border:1px solid #d7e5fb; border-radius:18px; background:linear-gradient(135deg,#eff6ff,#fff); text-align:center; }
-    .bottom-cta h2 { margin:0 0 8px; font-size:20px; letter-spacing:-.04em; }
-    .bottom-cta p { margin:0 0 16px; color:var(--muted); font-size:12px; line-height:1.6; }
-    .footer { padding:23px 18px 28px; border-top:1px solid var(--line); background:rgba(255,255,255,.72); text-align:center; }
-    .footer-links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 20px; margin-bottom:13px; }
-    .footer-links a { color:#52647d; text-decoration:none; font-size:11px; font-weight:700; }
-    .footer-links a:hover { color:#2563eb; }
-    .copyright { margin:0 0 10px; color:#8290a5; font-size:10px; }
-    .age-note { display:inline-block; max-width:100%; padding:8px 11px; border:1px solid #fed7aa; border-radius:10px; color:#9a3412; background:#fff7ed; font-size:10px; line-height:1.5; font-weight:700; }
-    @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
-    @keyframes pageFadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
-    @media (min-width:600px) { .hero { padding-top:54px; } .logo-frame { width:120px; height:120px; } .content { padding-left:24px; padding-right:24px; } .features { gap:14px; } .f-card { padding:20px; } }
-    @media (max-width:360px) { .topbar { padding:11px 12px; } .brand-name { font-size:13px; } .top-badge { font-size:10px; padding:6px 8px; } .hero { padding:35px 15px 24px; } .hero-p { font-size:13px; } .btn { width:100%; } .features { gap:9px; } .f-card { padding:14px 11px; } .f-card h3 { font-size:12px; } .f-card p { font-size:10px; } .premium-tag { right:-23px; } }
-    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
-  
-    /* Exact light-blue theme aligned with battles.html */
-    :root { color-scheme:light; --bg:#f4f7fc; --card:#fff; --card-2:#f8faff; --text:#17243b; --muted:#64748b; --line:#dce5f1; --accent:#2563eb; --accent-2:#3b82f6; --gold-1:#dbeafe; --gold-2:#bfdbfe; --ok:#15803d; --shadow:0 5px 18px rgba(27,50,83,.045); }
-    html { background:#f4f7fc !important; }
-    body { color:#17243b !important; background:linear-gradient(180deg,#edf4ff 0,#f7f9fd 280px,#f4f7fc 100%) !important; }
-    .page { background:transparent !important; border-color:#e6edf7 !important; }
-    .topbar { background:rgba(255,255,255,.92) !important; border-bottom-color:#dce5f1 !important; box-shadow:0 4px 18px rgba(28,55,96,.045) !important; }
-    .brand { color:#17243b !important; }
-    .brand-mark { background:linear-gradient(135deg,#2563eb,#3b82f6) !important; box-shadow:0 5px 15px rgba(37,99,235,.18) !important; }
-    .top-badge { color:#1d4ed8 !important; background:#eff6ff !important; border-color:#dbeafe !important; }
-    .hero::before { background:rgba(59,130,246,.12) !important; }
-    .logo-frame { background:linear-gradient(145deg,#fff,#eaf2ff) !important; border-color:#d7e5fb !important; box-shadow:0 12px 30px rgba(37,99,235,.13),inset 0 1px 0 #fff !important; }
-    .logo-fallback { color:#2563eb !important; }
-    .premium-tag { color:#1d4ed8 !important; background:linear-gradient(135deg,#dbeafe,#bfdbfe) !important; border-color:#bfdbfe !important; }
-    .eyebrow { color:#1d4ed8 !important; background:#eff6ff !important; border-color:#dbeafe !important; }
-    h1 { color:#17243b !important; background:none !important; -webkit-text-fill-color:initial !important; }
-    h1 span { color:#2563eb !important; -webkit-text-fill-color:#2563eb !important; }
-    .hero-p,.trust-note,.section-heading p,.bottom-cta p { color:#64748b !important; }
-    .btn-primary { color:#fff !important; background:linear-gradient(135deg,#2563eb,#3b82f6) !important; box-shadow:0 4px 10px rgba(37,99,235,.14) !important; }
-    .btn-primary:hover { background:linear-gradient(135deg,#1d4ed8,#2563eb) !important; }
-    .btn-secondary { color:#334761 !important; background:#fff !important; border-color:#d7e1ef !important; box-shadow:0 2px 6px rgba(30,64,120,.04) !important; }
-    .btn-secondary:hover { background:#f1f6ff !important; }
-    .section-heading h2,.bottom-cta h2 { color:#17243b !important; }
-    .f-card { background:linear-gradient(160deg,#fff,#f8faff) !important; border-color:#e0e8f3 !important; box-shadow:0 5px 18px rgba(27,50,83,.045) !important; }
-    .f-card:hover { border-color:#c8d8ef !important; box-shadow:0 8px 24px rgba(27,50,83,.075) !important; }
-    .f-icon,.step-num { color:#1d4ed8 !important; background:#eff6ff !important; border-color:#dbeafe !important; }
-    .f-card h3,.step strong { color:#203451 !important; }
-    .f-card p,.step p { color:#64748b !important; }
-    .how-card { background:#fff !important; border-color:#e0e8f3 !important; box-shadow:0 5px 18px rgba(27,50,83,.045) !important; }
-    .step + .step { border-top-color:#edf1f7 !important; }
-    .bottom-cta { background:linear-gradient(135deg,#eff6ff,#fff) !important; border-color:#d7e5fb !important; }
-    .footer { background:rgba(255,255,255,.72) !important; border-top-color:#dce5f1 !important; }
-    .footer-links a { color:#52647d !important; }
-    .footer-links a:hover { color:#2563eb !important; }
-    .copyright { color:#8290a5 !important; }
+    .page {
+      width: min(100%, 540px);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--app-bg);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--header);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(130deg, var(--accent-dark), var(--accent));
+      font-size: 18px;
+    }
+    .brand-name { font-size: 15px; white-space: nowrap; }
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.4px;
+    }
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+    .hero {
+      padding: 28px 18px 26px;
+      text-align: center;
+      background: linear-gradient(160deg, #1e293b 0%, #0f49b3 100%);
+      color: #ffffff;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    }
+    .logo-wrap {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      margin: 0 auto 16px;
+    }
+    .logo-frame {
+      display: grid;
+      place-items: center;
+      width: 104px;
+      height: 104px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 208, 90, 0.65);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+    .main-logo { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+    .logo-fallback { display: none; color: var(--gold); font-size: 30px; font-weight: 800; }
+    .premium-tag {
+      position: absolute;
+      top: -8px;
+      right: -24px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #1f1711;
+      background: var(--gold);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--gold);
+      background: rgba(255, 208, 90, 0.14);
+      border: 1px solid rgba(255, 208, 90, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 14px auto 10px;
+      font-size: clamp(27px, 7vw, 34px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    h1 span { color: var(--gold); }
+    .hero-p {
+      max-width: 420px;
+      margin: 0 auto 22px;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      font: 800 14px/1.2 'Inter', sans-serif;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      color: #ffffff;
+      background: var(--accent);
+      box-shadow: 0 6px 16px rgba(47, 123, 255, 0.35);
+    }
+    .btn-secondary {
+      color: #1e293b;
+      background: #ffffff;
+      border-color: var(--line);
+    }
+    .trust-note {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 18px;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .content { padding: 18px 15px 24px; }
+    .section-heading { text-align: center; margin: 8px 0 14px; }
+    .section-heading h2 {
+      margin: 0 0 5px;
+      color: var(--text-dark);
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .f-card {
+      padding: 15px 13px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+    .f-icon {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 19px;
+    }
+    .f-card h3 {
+      margin: 0 0 5px;
+      color: var(--text-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .f-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .how-card {
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 0;
+    }
+    .step + .step { border-top: 1px solid var(--line); }
+    .step-num {
+      flex: 0 0 30px;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      color: #ffffff;
+      background: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .step strong { display: block; margin: 1px 0 3px; color: var(--text-dark); font-size: 13px; }
+    .step p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .bottom-cta {
+      padding: 20px 16px;
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1e293b, #0f49b3);
+      color: #ffffff;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .bottom-cta h2 { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+    .bottom-cta p { margin: 0 0 14px; color: #e2e8f0; font-size: 12px; }
+    .footer {
+      padding: 20px 16px 26px;
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      margin-bottom: 12px;
+    }
+    .footer-links a {
+      color: #334155;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .copyright { margin: 0 0 10px; color: var(--muted); font-size: 11px; }
+    .age-note {
+      display: inline-block;
+      max-width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      color: #991b1b;
+      background: #fef2f2;
+      font-size: 10px;
+      line-height: 1.5;
+      font-weight: 700;
+    }
 
-
-    /* APK download popup — matching the existing light-blue theme */
-    .apk-modal-backdrop { position:fixed; inset:0; z-index:9998; display:none; align-items:flex-start; justify-content:center; padding:clamp(24px, 7vh, 64px) 16px 18px; background:rgba(23,36,59,.48); backdrop-filter:blur(5px); overflow-y:auto; }
-    .apk-modal-backdrop.is-open { display:flex; }
-    .apk-modal { position:relative; width:min(100%,390px); margin:0 auto; padding:24px 22px 20px; border:1px solid #dce8f8; border-radius:22px; background:linear-gradient(160deg,#fff 0%,#f6f9ff 100%); box-shadow:0 24px 70px rgba(24,49,87,.22); text-align:center; animation:apkPopIn .22s ease-out both; }
-    .apk-close { position:absolute; top:10px; right:11px; display:grid; place-items:center; width:34px; height:34px; border:1px solid #e0e8f3; border-radius:50%; color:#52647d; background:#fff; font-size:21px; cursor:pointer; }
-    .apk-icon { display:grid; place-items:center; width:64px; height:64px; margin:0 auto 14px; border:1px solid #dbeafe; border-radius:19px; background:linear-gradient(145deg,#eff6ff,#dbeafe); font-size:30px; }
-    .apk-modal h2 { margin:0 22px 9px; color:#17243b; font-size:23px; line-height:1.2; letter-spacing:-.04em; }
-    .apk-modal p { margin:0 auto 18px; max-width:300px; color:#64748b; font-size:13px; line-height:1.65; }
-    .apk-modal-actions { display:grid; gap:9px; }
-    .apk-download-btn { width:100%; min-height:48px; display:inline-flex; justify-content:center; align-items:center; gap:9px; padding:13px 18px; border:0; border-radius:13px; color:#fff; background:linear-gradient(135deg,#2563eb,#3b82f6); box-shadow:0 6px 16px rgba(37,99,235,.2); text-decoration:none; font:800 14px/1.2 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
-    .apk-later-btn { min-height:43px; border:1px solid #d7e1ef; border-radius:13px; color:#334761; background:#fff; font:700 13px 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
-    .apk-fineprint { display:block; margin-top:13px; color:#8290a5; font-size:10px; line-height:1.5; }
-    @keyframes apkPopIn { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
-    @media (prefers-reduced-motion:reduce) { .apk-modal { animation:none; } }
-
+    /* APK download popup */
+    .apk-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .apk-modal-backdrop.is-open { display: flex; }
+    .apk-modal {
+      position: relative;
+      width: min(100%, 380px);
+      padding: 24px 20px 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+    .apk-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: #475569;
+      background: #f8fafc;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .apk-icon {
+      display: grid;
+      place-items: center;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 28px;
+    }
+    .apk-modal h2 { margin: 0 0 8px; color: var(--text-dark); font-size: 21px; font-weight: 800; }
+    .apk-modal p { margin: 0 auto 16px; max-width: 290px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .apk-modal-actions { display: grid; gap: 9px; }
+    .apk-download-btn {
+      width: 100%;
+      min-height: 46px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 12px;
+      color: #ffffff;
+      background: var(--accent);
+      text-decoration: none;
+      font: 800 14px/1.2 'Inter', sans-serif;
+      cursor: pointer;
+    }
+    .apk-later-btn {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #334155;
+      background: #f8fafc;
+      font: 700 13px 'Inter', sans-serif;
+      cursor: pointer;
+    }
+    .apk-fineprint { display: block; margin-top: 12px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    @media (max-width: 380px) {
+      .btn { width: 100%; }
+      .features { gap: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -250,30 +521,28 @@
       <small class="apk-fineprint">Android may ask you to confirm installation from this source.</small>
     </section>
   </div>
+
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    const apkModalBackdrop = document.getElementById('apkModalBackdrop');
-    const closeApkModal = () => {
+    var apkModalBackdrop = document.getElementById('apkModalBackdrop');
+    var closeApkModal = function() {
       apkModalBackdrop.classList.remove('is-open');
       apkModalBackdrop.setAttribute('aria-hidden', 'true');
     };
-    // Do not show the APK download popup inside the RTS Android app's WebView.
-    // MainActivity exposes the Android JavaScript bridge as window.Android.
-    const isRtsAndroidApp = !!(window.Android && typeof window.Android.showToast === 'function');
+    var isRtsAndroidApp = !!(window.Android && typeof window.Android.showToast === 'function');
 
-    // In normal browsers, show once per tab session. In the app, keep it hidden.
     if (!isRtsAndroidApp) {
       try {
         if (!sessionStorage.getItem('rtsApkPopupShown')) {
-          window.setTimeout(() => {
+          window.setTimeout(function() {
             apkModalBackdrop.classList.add('is-open');
             apkModalBackdrop.setAttribute('aria-hidden', 'false');
             sessionStorage.setItem('rtsApkPopupShown', '1');
           }, 450);
         }
       } catch (_) {
-        window.setTimeout(() => {
+        window.setTimeout(function() {
           apkModalBackdrop.classList.add('is-open');
           apkModalBackdrop.setAttribute('aria-hidden', 'false');
         }, 450);
@@ -281,10 +550,10 @@
     }
     document.getElementById('apkModalClose').addEventListener('click', closeApkModal);
     document.getElementById('apkModalLater').addEventListener('click', closeApkModal);
-    apkModalBackdrop.addEventListener('click', (event) => {
+    apkModalBackdrop.addEventListener('click', function(event) {
       if (event.target === apkModalBackdrop) closeApkModal();
     });
-    document.addEventListener('keydown', (event) => {
+    document.addEventListener('keydown', function(event) {
       if (event.key === 'Escape') closeApkModal();
     });
   </script>
